@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flappy Vicar V18</title><meta name="description" content="The Road to Salvation — a cartoon arcade game."><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flappy Vicar V21</title><meta name="description" content="The Road to Salvation — a cartoon arcade game."><style>
 body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} button:disabled{opacity:.5} [data-action="flap"]{background:#397a59;color:white;border:0;border-radius:8px;padding:11px 22px;font:inherit;font-weight:bold}
 @media(max-width:600px){body{padding:5px!important} #flappy-vicar-v10{margin:6px auto!important} #flappy-vicar-v10 h2{font-size:18px;margin-bottom:6px!important} #flappy-vicar-v10 canvas{border-radius:8px!important} #flappy-vicar-v10 button{padding:9px 12px!important;font-size:13px!important} #flappy-vicar-v10 p{font-size:12px!important;line-height:1.35}}
 #flappy-vicar-v10 .game-screen{position:relative;line-height:0}
@@ -64,7 +64,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   <p class="rules" style="font-size:13px;margin:4px 0">Collect donations; open Shop or buy vehicles with 1, 2, 3 or 4. Scrolling speed increases by 10% of the starting speed each level. All vehicles fly 20% faster. Car &amp; gun car: 2 protected collisions per level. Monster truck: ram two ground obstacles, then avoid one to recharge. Private jet: unlimited gun + 3 screen-clearing bombs per level.</p>
   <p class="desktop-instructions" style="font-size:14px;margin:12px 0 6px">SPACE / tap to flap • F / FIRE to shoot • Jet: hold FIRE or F for a bomb • P to pause</p>
   <p class="mobile-instructions" style="font-size:14px;font-weight:600;margin:8px 0">Tap anywhere to fly · Weapons fire automatically · Shop pauses the game</p>
-  <p class="rules" style="font-size:13px;margin:0">Angel Dust: +1 life • Vulnerable Adult: £4,000 +1 life • Tithings: £5,000 • Vulnerable Adult with Kids: £10,000 +1 life • Political Influence: +1 life &amp; 15 seconds of firepower • Exorcism Power: +1 life &amp; 2 automatic lightning strikes • Bent Evangelical Officer: +1 life &amp; 1 police pass • Secret Escape Tunnel: +1 life (jump in through the first half of the floor) • Whistleblower: −2 lives • Officers / ex members: −1 life • Maximum 9 lives • Screaming bomber: fly above the blast ring! • Head of Snake: avoid the rising head or suffer 15 seconds of shaky flight.</p>
+  <p class="rules" style="font-size:13px;margin:0">Angel Dust: +1 life • Vulnerable Adult: £4,000 +1 life • Tithings: £5,000 • Vulnerable Adult with Kids: £10,000 +1 life • Vulnerable Boy: £3,000 • Holy Water Bucket: automatically clears the next obstacle • Political Influence: +1 life &amp; 15 seconds of firepower • Exorcism Power: +1 life &amp; 2 automatic lightning strikes • Bent Evangelical Officer: +1 life &amp; 1 police pass • Secret Escape Tunnel: +1 life (jump in through the first half of the floor) • Whistleblower: −2 lives • Officers / ex members: −1 life • Maximum 9 lives • Screaming bomber: fly above the blast ring! • Head of Snake: avoid the rising head or suffer 15 seconds of shaky flight. • From level 2, defeat the Infernal Serpent boss before the church grows. Holy fire is automatic during boss fights.</p>
 </div>
 <script>
 (()=>{
@@ -137,13 +137,15 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   let level=1,lives=3,y=245,v=0,d=0,goal=14400,items=[],shots=[],effects=[],mode='ready',shield=0,armed=0,cooldown=0,last=0,notice='',noticeTime=0,heldFire=false;
   let exorcism=0,boltCooldown=0,bolts=[];
+  let holyWater=0,waterFlights=[],waterCooldown=0;
   let tunnels=[],activeTunnel=null;
   let cash=0,vehicle=0,ramStreak=0,carArmor=0;
   let bombs=0,bombFx=null,policePasses=0,runnerBlasts=[],shotIndex=0,soundEffect=()=>{};
   const prices=[0,10000,20000,25000,30000],vehicleNames=['On foot','Car','Gun car','Monster truck','Private jet'];
   const buyBtns=[1,2,3,4].map(n=>root.querySelector('[data-buy="'+n+'"]'));
   const money=n=>'£'+n.toLocaleString('en-GB');
-  const canFire=()=>armed>0||vehicle>=2;
+  let boss=null;
+  const canFire=()=>!!boss||armed>0||vehicle>=2;
   const halfWidth=()=> (vehicle===4?55:vehicle===3?45:vehicle?36:18)*scale();
   const topExtent=()=>39*scale(), bottomExtent=()=> (vehicle===4?26:vehicle===3?38:vehicle?34:33)*scale();
   const scale=()=>.70+lives*.10;
@@ -156,6 +158,8 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   function reset(keep=false){
     hideShopHint();
     shopOpen=false;shopResume=false;root.classList.remove('shop-open');shopBtn.setAttribute('aria-expanded','false');
+    boss=null;
+    if(keep)holyWater+=waterFlights.length;else holyWater=0;waterFlights=[];waterCooldown=0;
     blessingTime=0;venomPhase=0;venomOffset=0;if(!keep)venomTime=0;
     if(!keep){lives=3;exorcism=0;cash=0;vehicle=0;policePasses=0;shopHintShown=false;}
     ramStreak=0;carArmor=vehicle===1||vehicle===2?2:0;
@@ -211,6 +215,12 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       if(count%6===2){
         items.push({type:'bentOfficer',x:cursor,y:FLOOR-99,w:68,h:86});cursor+=145;
       }
+      if(count%5===3){
+        items.push({type:'boy',x:cursor+25,y:FLOOR-78,w:62,h:72});cursor+=150;
+      }
+      if(count%5===1){
+        items.push({type:'holyWater',x:cursor+25,y:FLOOR-70,w:56,h:56});cursor+=145;
+      }
       // Reserve a clear, optional bonus tunnel with room to line up at its entrance.
       if(count%7===4 && cursor+1000<goal-400){
         const tunnel={x:cursor+150,w:520,roof:151,height:175,drop:138,entered:false};
@@ -225,7 +235,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   function syncButtons(){
     fireBtn.disabled=touchMode?!(mode==='play'&&vehicle===4&&bombs>0):!(mode==='play'&&canFire());
     const label=touchMode?'FIRE 💣':vehicle===3?'BAZOOKA':'FIRE';
-    const hint=touchMode?'Tap: '+bombs+'/3 bombs':vehicle===4?(bombs>0?'Hold: 💣 '+bombs+'/3':'Bombs empty'):canFire()?'Hold to shoot':'Locked';
+    const hint=touchMode?'Tap: '+bombs+'/3 bombs':boss&&vehicle!==4?'Auto fire':vehicle===4?(bombs>0?'Hold: 💣 '+bombs+'/3':'Bombs empty'):canFire()?'Hold to shoot':'Locked';
     if(fireLabel.textContent!==label)fireLabel.textContent=label;
     if(fireHint.textContent!==hint)fireHint.textContent=hint;
     const meter=!touchMode&&vehicle===4&&bombs>0&&heldFire&&!fireBombUsed?Math.min(100,fireHoldTime/fireHoldThreshold*100):0;
@@ -261,13 +271,21 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   function shoot(){
     if(mode!=='play'||!canFire()||cooldown>0)return;
     const mounted=vehicle>=2,rocket=vehicle===3;
-    cooldown=rocket?.65:mounted?.15:.19;
+    cooldown=boss?(rocket?.56:mounted?.26:.44):(rocket?.65:mounted?.15:.19);
     shots.push({x:PX+(mounted?52:26)*scale(),y:y+(rocket?-3:mounted?7:8)*scale(),rocket,kind:shotIndex++%2?'cross':'bible',spin:0});
     if(vehicle===2)shots.push({x:PX+49*scale(),y:y+16*scale(),rocket:false,kind:shotIndex++%2?'cross':'bible',spin:0});
   }
   function dropBomb(){
     if(mode!=='play'||vehicle!==4||bombs<=0)return false;
     bombs--;
+    if(boss){
+      boss.hp=Math.max(0,boss.hp-Math.ceil(boss.maxHp*.25));
+      boss.projectiles=[];boss.warning=null;boss.nextAttack=1.1;boss.flash=.3;
+      bombFx={life:.65,x:PX,y:Math.min(FLOOR-10,y+20)};
+      for(let i=0;i<4;i++)burst(boss.x+rnd(-65,65),boss.y+rnd(-80,80),'#ffd36b');
+      message('Screen cleared! Boss hit · '+bombs+'/3 bombs left');
+      syncButtons();return true;
+    }
     let cleared=0;
     // Only objects intersecting the visible playfield disappear. Collectibles and optional tunnels are safe.
     for(const a of items){
@@ -320,18 +338,54 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   function poly(points,color){g.fillStyle=color;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();}
   function burst(x,y,color){for(let i=0;i<14;i++)effects.push({x,y,vx:rnd(-100,100),vy:rnd(-100,100),life:rnd(.3,.7),color});}
   function isPolice(a){return a.type==='station'||a.type==='car';}
-  function isPickup(a){return ['dust','adults','political','exorcism','tithings','family','bentOfficer'].includes(a.type);}
+  function isPickup(a){return ['dust','adults','political','exorcism','tithings','family','bentOfficer','boy','holyWater'].includes(a.type);}
   function floorObstacle(a){return !isPickup(a)&&a.y+a.h>=FLOOR-50;}
   function isPerson(a){return ['whistle','officer','exmember'].includes(a.type);}
   function strike(){
     if(exorcism<=0||boltCooldown>0)return;
-    let target=items.filter(a=>isPerson(a)&&!a.used&&a.x-d>=PX-halfWidth()&&a.x-d<=PX+520)
+    let target=items.filter(a=>isPerson(a)&&!a.used&&!a.waterTarget&&a.x-d>=PX-halfWidth()&&a.x-d<=PX+520)
       .sort((a,b)=>a.x-b.x)[0];
     if(!target)return;
     target.used=true;target.destroyed=true;exorcism--;boltCooldown=.35;
     bolts.push({x:target.x+target.w/2,y:target.y+target.h/2,life:.35});
     burst(target.x-d+target.w/2,target.y+target.h/2,'#fff06a');
     message('Exorcism strike! '+exorcism+' remaining');
+  }
+  function waterTargetPos(f){
+    return f.isBoss?{x:f.target.x-45,y:f.target.y}:{x:f.target.x-d+f.target.w/2,y:f.target.type==='snake'?Math.min(FLOOR-13,f.target.y+22):f.target.y+f.target.h/2};
+  }
+  function clearWaterFlight(){
+    for(const f of waterFlights){holyWater++;if(!f.isBoss)f.target.waterTarget=false;}
+    waterFlights=[];waterCooldown=0;
+  }
+  function waterStrike(dt=0){
+    if(mode!=='play')return;
+    waterCooldown=Math.max(0,waterCooldown-dt);
+    for(const f of waterFlights){
+      if(f.isBoss?boss!==f.target:f.target.destroyed||f.target.used){
+        holyWater++;f.done=true;if(!f.isBoss)f.target.waterTarget=false;continue;
+      }
+      f.age+=dt;
+      if(f.age<f.duration)continue;
+      const spot=waterTargetPos(f);f.done=true;
+      if(f.isBoss){
+        f.target.hp=Math.max(0,f.target.hp-Math.max(3,Math.ceil(f.target.maxHp*.12)));f.target.flash=.15;
+        message('Holy water hit the boss!');
+      }else{
+        f.target.waterTarget=false;f.target.used=true;f.target.destroyed=true;
+        message('Holy water cleared an obstacle!');
+      }
+      for(let i=0;i<3;i++)burst(spot.x,spot.y,['#68d8f7','#ddf9ff','#409ad8'][i]);
+      soundEffect('waterSplash');
+    }
+    waterFlights=waterFlights.filter(f=>!f.done);
+    if(holyWater<=0||waterCooldown>0||waterFlights.length)return;
+    const target=boss?(boss.waterUsed?null:boss):items.filter(a=>!a.used&&!a.destroyed&&!a.waterTarget&&!isPickup(a)&&a.x-d+a.w>PX+halfWidth()&&a.x-d<=PX+440).sort((a,b)=>a.x-b.x)[0];
+    if(!target)return;
+    if(boss)target.waterUsed=true;else target.waterTarget=true;
+    holyWater--;waterCooldown=.55;
+    waterFlights.push({target,isBoss:!!boss,sx:PX+halfWidth(),sy:y-6,age:0,duration:.38});
+    soundEffect('waterThrow');
   }
   function hit(a){
     const s=scale(),x=a.x-d;
@@ -418,6 +472,99 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     for(let i=0;i<4;i++)burst(x,cy,['#ff7e2e','#ffd646','#fff1a1','#5f6674'][i]);
     soundEffect('runnerBoom');
   }
+  const bossWeapons=['Fireball gauntlet','Twin venom launchers','Hellfire cannon','Triple infernal bolts','Serpent storm'];
+  function bossWeapon(n){return bossWeapons[Math.min(4,n-2)]+(n>6?' Mk '+(n-5):'');}
+  function beginBoss(){
+    clearWaterFlight();
+    const tier=level-2,maxHp=24+5*tier;
+    boss={x:734,y:252,age:0,hp:maxHp,maxHp,tier,scale:Math.min(1.34,1.01+tier*.045),
+      nextAttack:1.05,warning:null,projectiles:[],attack:0,flash:0};
+    items=[];tunnels=[];activeTunnel=null;shots=[];runnerBlasts=[];bolts=[];effects=[];bombFx=null;
+    cooldown=0;shield=Math.max(.8,shield);endFire();
+    message('INFERNAL SERPENT! Holy fire unlocked');soundEffect('bossIntro');syncButtons();
+  }
+  function finishBoss(){
+    clearWaterFlight();
+    boss=null;shots=[];effects=[];bombFx=null;endFire();mode='blessing';blessingTime=0;
+    message('Infernal Serpent defeated!');soundEffect('bossWin');syncButtons();
+  }
+  function bossWarning(b){
+    const tier=b.tier,aim=clamp(y,TOP+40,FLOOR-30);
+    const radius=Math.min(26,13+tier*1.65);
+    let lanes=[aim];
+    if(tier===1)lanes=[aim-35,aim+35];
+    if(tier===2)lanes=[aim];
+    if(tier===3)lanes=[aim-60,aim,aim+60];
+    if(tier>=4){
+      if(b.attack%2===0)lanes=[aim-66,aim,aim+66];
+      else {
+        // A moving wall of bolts with a generous, clearly visible safe gap.
+        const options=[132,252,378],gap=options[b.attack%3];
+        lanes=[112,182,252,322,392,448].filter(n=>Math.abs(n-gap)>75);
+      }
+    }
+    lanes=[...new Set(lanes.map(n=>Math.round(clamp(n,TOP+radius+10,FLOOR-radius-4))))];
+    b.warning={left:Math.max(.52,.84-tier*.025),lanes,radius};
+    b.attack++;soundEffect('bossCharge');
+  }
+  function bossHit(b,p){
+    const x0=b.x-98*b.scale,x1=b.x+98*b.scale;
+    return p.x>=x0&&p.x<=x1+25&&p.y>=b.y-112*b.scale&&p.y<=b.y+124*b.scale;
+  }
+  function bossUpdate(dt){
+    const b=boss;
+    if(!b)return;
+    if(b.hp<=0){finishBoss();return;}
+    b.age+=dt;
+    const bossTop=TOP+157*b.scale+4,bossBottom=FLOOR-100*b.scale;
+    b.y=(bossTop+bossBottom)/2+Math.sin(b.age*.75)*(bossBottom-bossTop)/2;
+    b.flash=Math.max(0,b.flash-dt);
+    shield=Math.max(0,shield-dt);armed=Math.max(0,armed-dt);
+    cooldown=Math.max(0,cooldown-dt);noticeTime=Math.max(0,noticeTime-dt);
+    v=Math.min(460,v+850*dt);y+=v*dt;
+    if(venomTime>0||venomOffset!==0)venomStep(dt);
+    const lo=TOP+topExtent(),hi=FLOOR-bottomExtent();
+    if(y<lo){y=lo;v=0;}if(y>hi){y=hi;v=0;}
+    // All players receive automatic holy fire; equipped weapons retain their upgrades.
+    shoot();fireTick(dt);waterStrike(dt);
+    if(b.hp<=0){finishBoss();return;}
+    for(const p of shots){
+      p.x+=(p.rocket?540:690)*dt;p.spin+=dt*8;
+      if(bossHit(b,p)){
+        p.dead=true;b.hp=Math.max(0,b.hp-(p.rocket?3:1));b.flash=.09;
+        burst(p.x,p.y,'#e7c464');
+      }
+    }
+    shots=shots.filter(p=>!p.dead&&p.x<W+30);
+    if(b.hp<=0){finishBoss();return;}
+    if(b.warning){
+      b.warning.left-=dt;
+      if(b.warning.left<=0){
+        for(const yy of b.warning.lanes)b.projectiles.push({x:b.x-112*b.scale,y:yy,r:b.warning.radius,vx:Math.min(410,225+b.tier*19),kind:b.tier});
+        b.warning=null;b.nextAttack=Math.max(.77,1.78-b.tier*.11);soundEffect('bossLaunch');
+      }
+    }else{
+      b.nextAttack-=dt;if(b.nextAttack<=0)bossWarning(b);
+    }
+    for(const p of b.projectiles){
+      p.x-=p.vx*dt;
+      const cx=clamp(p.x,PX-halfWidth(),PX+halfWidth());
+      const cy=clamp(p.y,y-topExtent(),y+bottomExtent());
+      if(Math.hypot(p.x-cx,p.y-cy)<p.r){
+        p.dead=true;
+        if(shield<=0){
+          shield=1.25;burst(PX,y,'#df7062');
+          if((vehicle===1||vehicle===2)&&carArmor>0){carArmor--;message('Car armour absorbed boss blast!');}
+          else{lives=Math.max(0,lives-1);message('Boss hit! −1 life');soundEffect('hit');}
+          if(lives<=0){mode='lost';endFire();break;}
+        }
+      }
+    }
+    b.projectiles=b.projectiles.filter(p=>!p.dead&&p.x+p.r>0);
+    if(bombFx){bombFx.life-=dt;if(bombFx.life<=0)bombFx=null;}
+    for(const p of effects){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}
+    effects=effects.filter(p=>p.life>0);syncButtons();
+  }
   function update(dt){
     if(mode==='shopHint'){
       const remaining=Math.max(0,Math.ceil((hintUntil-performance.now())/1000));
@@ -433,6 +580,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       return;
     }
     if(mode!=='play')return;
+    if(boss){bossUpdate(dt);return;}
     const previousX=d+PX,previousY=y;
     d=Math.min(goal,d+currentSpeed()*dt);v=Math.min(460,v+850*dt);y+=v*dt;
     if(venomTime>0||venomOffset!==0)venomStep(dt);
@@ -440,10 +588,11 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     if(y<lo){y=lo;v=0;}if(y>hi){y=hi;v=0;}
     tunnelPhysics(previousX,previousY);
     shield=Math.max(0,shield-dt);armed=Math.max(0,armed-dt);cooldown=Math.max(0,cooldown-dt);noticeTime=Math.max(0,noticeTime-dt);
-    fireTick(dt);
+    fireTick(dt);waterStrike(dt);
     boltCooldown=Math.max(0,boltCooldown-dt);
     strike();
     for(const a of items){
+      if(a.waterTarget)continue;
       if(a.type==='snake'){updateSnake(a,dt);continue;}
       if(a.type!=='bomber'||a.used)continue;
       const x=a.x-d;
@@ -468,7 +617,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       p.spin+=dt*8;
       const old=p.x;p.x+=(p.rocket?540:690)*dt;
       for(const a of items){
-        if(a.used||(!isPolice(a)&&a.type!=='bomber'&&!(a.type==='snake'&&a.rise>.42)))continue;
+        if(a.used||a.waterTarget||(!isPolice(a)&&a.type!=='bomber'&&!(a.type==='snake'&&a.rise>.42)))continue;
         const x=a.x-d;
         if(p.y+(p.rocket?12:0)>=a.y&&p.y-(p.rocket?12:0)<=a.y+a.h&&p.x>=x&&old<=x+a.w){
           if(a.type==='bomber')explodeRunner(a);else{a.used=true;a.destroyed=true;burst(x+a.w/2,a.y+a.h/2,'#efb950');}p.dead=true;break;
@@ -477,6 +626,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     }
     shots=shots.filter(p=>!p.dead&&p.x<W+30);
     for(const a of items){
+      if(a.waterTarget)continue;
       if(a.type==='snake'){
         if(mode==='play'&&snakeHit(a))snakeBite(a);
         continue;
@@ -485,11 +635,12 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       if(a.type==='bomber'){explodeRunner(a);continue;}
       if(isPickup(a)){
         a.used=true;
-        if(a.type!=='tithings')lives=Math.min(9,lives+1);
-        if(a.type==='adults'||a.type==='family'||a.type==='tithings'){
-          const donation=a.type==='adults'?4000:a.type==='family'?10000:5000;
-          cash+=donation;message('Donation +'+money(donation)+(a.type==='tithings'?'':' · +1 life (max 9)'));
-        }
+        const lifeGain=!['tithings','boy','holyWater'].includes(a.type);
+        if(lifeGain)lives=Math.min(9,lives+1);
+        if(a.type==='adults'||a.type==='family'||a.type==='tithings'||a.type==='boy'){
+          const donation=a.type==='adults'?4000:a.type==='family'?10000:a.type==='boy'?3000:5000;
+          cash+=donation;message((a.type==='boy'?'Vulnerable Boy: ':'Donation ')+'+'+money(donation)+(lifeGain?' · +1 life (max 9)':''));
+        }else if(a.type==='holyWater'){holyWater++;message('Holy Water Bucket collected! '+holyWater+' ready');}
         else if(a.type==='political'){armed=15;message('Political Influence: firepower unlocked!');}
         else if(a.type==='exorcism'){exorcism+=2;message('Exorcism Power! '+exorcism+' lightning strikes');}
         else if(a.type==='bentOfficer'){policePasses++;message('Bent Evangelical Officer! +1 life & police pass');}
@@ -519,11 +670,11 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       if(vehicle===3&&!a.rammed&&!a.collided&&ramStreak>0){ramStreak=0;message('Monster truck rams recharged!');}
     }
     if(bombFx){bombFx.life-=dt;if(bombFx.life<=0)bombFx=null;}
-    strike();
+    waterStrike();strike();
     for(const b of bolts)b.life-=dt;bolts=bolts.filter(b=>b.life>0);
     for(const p of effects){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=170*dt;p.life-=dt;}
     effects=effects.filter(p=>p.life>0);
-    if(d>=goal&&mode==='play'){mode='blessing';blessingTime=0;endFire();}
+    if(d>=goal&&mode==='play'){if(level>=2)beginBoss();else{mode='blessing';blessingTime=0;endFire();}}
     else if(mode==='play'&&!shopHintShown&&vehicle===0&&cash>=prices[1])showShopHint();
     syncButtons();
   }
@@ -746,9 +897,11 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     if(a.type==='family'){
       donorFigure(cx,a.y+1,.97);
       donorFigure(cx-30,a.y+25,.72,true);donorFigure(cx+30,a.y+25,.72,true);
+    }else if(a.type==='boy'){
+      donorFigure(cx,a.y+3,.83,true);
+      rect(cx+3,a.y+35,17,18,'#574051');rect(cx+6,a.y+38,11,12,'#a37b61');
+      rect(cx+10,a.y+40,3,8,'#f9e5ab');rect(cx+7,a.y+43,9,2,'#f9e5ab');
     }else donorFigure(cx,a.y+1,1);
-    text(a.type==='family'?'VULNERABLE ADULT WITH KIDS':'VULNERABLE ADULT',cx,a.y-19,11,'#226843','center');
-    text(a.type==='family'?'+£10,000  ♥':'+£4,000  ♥',cx,a.y-5,12,'#226843','center');
   }
   function bentOfficerArt(a,x){
     const cx=x+a.w/2,yy=a.y;
@@ -762,16 +915,16 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     // Gold crucifix held visibly in the officer's hand.
     rect(cx+15,yy+35,5,29,'#dbad34');rect(cx+8,yy+43,19,5,'#dbad34');
     ellipse(cx+16,yy+63,5,5,'#edc4a4');
-    text('BENT EVANGELICAL OFFICER',cx,yy-19,11,'#226843','center');
-    text('+1 LIFE · POLICE PASS',cx,yy-5,12,'#226843','center');
+
   }
   function pickup(a,x,t){
     if(a.type==='bentOfficer'){bentOfficerArt(a,x);return;}
-    if(a.type==='adults'||a.type==='family'){friendlyPickup(a,x,t);return;}
+    if(a.type==='adults'||a.type==='family'||a.type==='boy'){friendlyPickup(a,x,t);return;}
 
     const cx=x+a.w/2,cy=a.y+24;
     ellipse(cx,cy,26+Math.sin(t/160)*2,25,'#fff1b6');
-    if(a.type==='dust'){
+    if(a.type==='holyWater'){waterBucketArt(cx,cy,1);}
+    else if(a.type==='dust'){
       rect(cx-12,cy-15,24,31,'#e4b342');rect(cx-14,cy-20,28,8,'#8f6844');text('✦',cx,cy+9,23,'white','center');
     }else if(a.type==='tithings'){
       ellipse(cx,cy+6,21,18,'#a77936');ellipse(cx,cy-8,18,6,'#755025');
@@ -783,7 +936,69 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     }else{
       rect(cx-18,cy-15,36,29,'#328970');text('★',cx,cy+9,25,'#fff','center');
     }
-    text(a.type==='dust'?'ANGEL DUST':a.type==='tithings'?'TITHINGS +£5,000':a.type==='exorcism'?'EXORCISM POWER':'POLITICAL INFLUENCE',cx,a.y-5,11,a.type==='adults'?'#6a4290':'#305b48','center');
+
+  }
+  function waterBucketArt(cx,cy,size=1){
+    g.save();g.translate(cx,cy);g.scale(size,size);
+    g.strokeStyle='#647e8d';g.lineWidth=4;g.beginPath();g.arc(0,-8,21,Math.PI,Math.PI*2);g.stroke();
+    poly([[-21,-11],[21,-11],[15,21],[-15,21]],'#8fc5df');
+    rect(-20,-9,40,4,'#d8edf7');ellipse(0,-11,21,7,'#328cca');
+    ellipse(-4,-12,13,4,'#8ee8fa');rect(-2,-1,4,16,'#fff9d5');rect(-8,4,16,4,'#fff9d5');
+    g.restore();
+  }
+  function drawWaterFlights(){
+    for(const f of waterFlights){
+      const p=clamp(f.age/f.duration,0,1),spot=waterTargetPos(f);
+      const xx=f.sx+(spot.x-f.sx)*p,yy=f.sy+(spot.y-f.sy)*p-Math.sin(p*Math.PI)*68;
+      for(let i=1;i<=5;i++){
+        const q=Math.max(0,p-i*.07);
+        ellipse(f.sx+(spot.x-f.sx)*q,f.sy+(spot.y-f.sy)*q-Math.sin(q*Math.PI)*68,4,6,'#8de9f8');
+      }
+      g.save();g.translate(xx,yy);g.rotate(p*Math.PI*1.4);waterBucketArt(0,0,.58);g.restore();
+    }
+  }
+  const pickupLabels={
+    dust:{title:['Angel Dust'],reward:'+1 life'},
+    adults:{title:['Vulnerable','Adult'],reward:'+£4,000 · +1 life'},
+    family:{title:['Vulnerable Adult','with Kids'],reward:'+£10,000 · +1 life'},
+    boy:{title:['Vulnerable Boy'],reward:'+£3,000'},
+    tithings:{title:['Tithings'],reward:'+£5,000'},
+    political:{title:['Political','Influence'],reward:'+1 life · firepower',power:true},
+    exorcism:{title:['Exorcism Power'],reward:'+1 life · 2 bolts',power:true},
+    bentOfficer:{title:['Bent Evangelical','Officer'],reward:'+1 life · police pass',power:true},
+    holyWater:{title:['Holy Water','Bucket'],reward:'Clears 1 obstacle',power:true}
+  };
+  function drawPickupLabels(){
+    // Compensate for canvas downscaling so lettering stays about 13 CSS px on phones.
+    const displayWidth=c.clientWidth||W,ratio=displayWidth/W;
+    const main=clamp(13.5/ratio,20,34),small=clamp(12/ratio,17,29);
+    const placed=[];
+    const visible=items.filter(a=>isPickup(a)&&!a.used&&!a.destroyed&&a.x-d+a.w>=PX-80&&a.x-d<W).sort((a,b)=>a.x-b.x);
+    function width(str,size){g.font='bold '+size+'px system-ui,sans-serif';return g.measureText(str).width;}
+    for(const a of visible){
+      const info=pickupLabels[a.type],cx=a.x-d+a.w/2;
+      if(!info)continue;
+      let title=info.title;
+      const maxW=300;
+      const fs=Math.min(main,(maxW-20)/Math.max(1,...title.map(line=>width(line,main)/main)));
+      const rs=Math.min(small,(maxW-20)/Math.max(1,width(info.reward,small)/small));
+      const w=Math.max(104,...title.map(line=>width(line,fs)+20),width(info.reward,rs)+20),h=title.length*(fs+2)+rs+19;
+      const left=clamp(cx-w/2,6,W-w-6);
+      let top=a.y-h-10;
+      for(;;){
+        const clashes=placed.filter(p=>left<p.x+p.w+6&&left+w+6>p.x&&top<p.y+p.h+6&&top+h+6>p.y);
+        if(!clashes.length)break;
+        top=Math.min(...clashes.map(p=>p.y-h-7));
+      }
+      if(top<TOP+5)continue;
+      placed.push({x:left,y:top,w,h});
+      g.strokeStyle=info.power?'#a7e2ff':'#fbe290';g.lineWidth=2.5;
+      g.beginPath();g.moveTo(clamp(cx,left+10,left+w-10),top+h);g.lineTo(cx,a.y-3);g.stroke();
+      g.fillStyle=info.power?'#123a57':'#123e36';
+      g.beginPath();g.roundRect(left,top,w,h,8);g.fill();g.stroke();
+      title.forEach((line,i)=>text(line,left+w/2,top+fs+5+i*(fs+2),fs,'#ffffff','center'));
+      text(info.reward,left+w/2,top+h-7,rs,info.power?'#a9eaff':'#ffe69a','center');
+    }
   }
   function jetArt(t){
     // Original cartoon private jet, with the vicar visible above its cabin.
@@ -932,8 +1147,80 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     g.restore();
     if(a.rise>.6)text('HEAD OF SNAKE',x+42,top-10,12,'#285d3a','center');
   }
+  function drawInfernalSerpent(b,t){
+    g.save();g.translate(b.x,b.y);g.scale(b.scale,b.scale);
+    // Original fantasy silhouette: a muscular serpent demon, volcanic armour and a fanged mask.
+    g.lineCap='round';g.strokeStyle='#45283d';g.lineWidth=33;
+    g.beginPath();g.moveTo(15,88);g.bezierCurveTo(115,137,115,184,35,173);g.stroke();
+    g.lineWidth=22;g.strokeStyle='#648446';g.stroke();
+    poly([[-34,-66],[-91,-35],[-100,49],[-55,86],[-31,113],[40,113],[77,76],[94,-25],[49,-65]],'#25253b');
+    ellipse(-68,-24,41,45,'#5e303c');ellipse(68,-24,41,45,'#5e303c');
+    ellipse(-50,2,34,47,'#986044');ellipse(49,2,34,47,'#986044');
+    poly([[-75,-16],[-25,-5],[0,27],[25,-5],[75,-16],[63,53],[0,94],[-63,53]],'#383547');
+    poly([[-57,9],[-9,15],[0,41],[9,15],[57,9],[42,48],[0,74],[-42,48]],'#753b48');
+    ellipse(0,44,16,17,'#211e2c');ellipse(0,44,9,10,'#f8ae48');
+    // Sweeping, asymmetrical horns and the reptilian brow.
+    poly([[-37,-79],[-66,-110],[-78,-157],[-44,-130],[-20,-98]],'#97685a');
+    poly([[30,-80],[58,-113],[74,-149],[80,-108],[49,-70]],'#97685a');
+    ellipse(0,-66,55,48,'#243f38');ellipse(0,-80,49,32,'#668854');
+    poly([[-49,-88],[-8,-77],[-4,-61],[-45,-68]],'#3a573b');
+    poly([[49,-88],[8,-77],[4,-61],[45,-68]],'#3a573b');
+    ellipse(-25,-71,13,8,'#ffdc66');ellipse(25,-71,13,8,'#ffdc66');
+    ellipse(-24,-71,3,7,'#231f2c');ellipse(24,-71,3,7,'#231f2c');
+    // An angular iron muzzle cage with ivory fangs, not a human facial likeness.
+    poly([[-43,-54],[-25,-35],[0,-26],[25,-35],[43,-54],[31,-68],[-31,-68]],'#252737');
+    for(let i=-2;i<=2;i++)rect(i*11-2,-58,4,19,'#aeb2b0');
+    poly([[-32,-40],[-22,-40],[-26,-19]],'#fff1cc');poly([[32,-40],[22,-40],[26,-19]],'#fff1cc');
+    // Giant arcane gauntlet grows into a crystal cannon in later encounters.
+    const gun=1+Math.min(.65,b.tier*.11);
+    g.save();g.translate(-80,25);g.scale(gun,gun);
+    ellipse(0,6,31,35,'#48303c');poly([[-14,-25],[-90,-17],[-101,0],[-90,20],[-12,30]],'#373346');
+    rect(-83,-10,57,21,'#7b5056');ellipse(-93,1,12,16,'#221d2c');
+    ellipse(-96,1,7,10,b.warning?'#fff0a0':b.tier>1?'#92d353':'#f77b51');g.restore();
+    ellipse(76,44,32,35,'#a3664a');for(let i=0;i<3;i++)ellipse(72+i*12,61,8,13,'#33283a');
+    if(b.flash>0){g.globalAlpha=Math.min(.62,b.flash*4);ellipse(0,0,85,105,'#ffd58b');g.globalAlpha=1;}
+    g.restore();
+  }
+  function drawBossArena(t){
+    const b=boss;
+    const sky=g.createLinearGradient(0,0,0,FLOOR);sky.addColorStop(0,'#24263e');sky.addColorStop(1,'#794542');rect(0,0,W,H,sky);
+    ellipse(780,127,58,58,'#c87952');
+    for(let k=0;k<8;k++)poly([[k*140-70,FLOOR],[k*140+5,300+(k%3)*37],[k*140+95,FLOOR]],k%2?'#493b48':'#3a3546');
+    rect(0,FLOOR,W,H-FLOOR,'#443844');rect(0,FLOOR,W,4,'#a06b59');
+    if(b.warning){
+      for(const yy of b.warning.lanes){
+        g.save();g.globalAlpha=.26;rect(0,yy-b.warning.radius,W*.70,b.warning.radius*2,'#ffb057');g.restore();
+        g.strokeStyle='#ffc36b';g.lineWidth=2;g.setLineDash([10,9]);g.beginPath();g.moveTo(0,yy);g.lineTo(b.x-112*b.scale,yy);g.stroke();g.setLineDash([]);
+        ellipse(b.x-112*b.scale,yy,b.warning.radius+4,b.warning.radius+4,'#e59e54');
+      }
+    }
+    drawInfernalSerpent(b,t);
+    for(const p of b.projectiles){
+      ellipse(p.x+p.r*1.7,p.y,p.r*2.1,p.r*.57,p.kind===1?'#517947':'#b54c47');
+      ellipse(p.x,p.y,p.r,p.r,p.kind===1?'#b1dc69':p.kind>=4?'#b785e8':'#f99155');
+      ellipse(p.x-3,p.y-3,p.r*.52,p.r*.52,'#fff1bb');
+    }
+    for(const p of shots)holyProjectile(p.x,p.y,p.kind,p.kind==='cross'?Math.PI/2:p.spin,p.rocket?1.05:.72);
+    for(const p of effects){g.globalAlpha=Math.min(1,p.life*3);ellipse(p.x,p.y,3,3,p.color);}g.globalAlpha=1;
+    vicar(t);drawWaterFlights();
+    if(bombFx){g.save();g.globalAlpha=bombFx.life*.25;rect(0,TOP,W,FLOOR-TOP,'#fff1b0');g.restore();}
+    rect(0,0,W,TOP,'#272438');text('LEVEL '+level+' · BOSS',16,24,15,'#fff1cc');text('♥ '+lives+'/9',16,49,20,'#ffb4aa');text(money(cash),112,49,18,'#d3e9ab');
+    text('INFERNAL SERPENT',480,19,16,'#ffddb0','center');
+    rect(265,27,430,13,'#584354');rect(265,27,430*b.hp/b.maxHp,13,'#ed775c');
+    text(bossWeapon(level)+' · '+b.hp+'/'+b.maxHp+' HP',480,56,12,'#f6d9bd','center');
+    text('AUTO FIRE',W-16,24,14,'#c6eb9c','right');if(holyWater>0)text('Water '+holyWater,W-16,61,12,'#9ceaff','right');if(vehicle===4)text('Bombs '+bombs+'/3',W-16,48,14,'#fff0b2','right');
+    text('DODGE THE GLOWING LANES · KEEP THE BOSS IN YOUR LINE OF FIRE',450,500,12,'#f4d7b2','center');
+    if(noticeTime>0){rect(250,71,440,28,'#3f3040');text(notice,470,90,14,'#fff0ca','center');}
+    if(venomTime>0)text('SNAKE BITE · '+Math.ceil(venomTime)+'s',16,FLOOR-10,13,'#e1f3af');
+    if(mode!=='play'){
+      rect(0,0,W,H,'rgba(20,25,40,.75)');
+      text(mode==='lost'?'OUT OF LIVES':'PAUSED',W/2,211,44,'white','center');
+      text(mode==='lost'?'SPACE or tap to try again':'Press P or tap to resume',W/2,256,20,'white','center');
+    }
+  }
   function draw(t){
     if(mode==='blessing'||mode==='won'){drawBlessing(t);return;}
+    if(boss){drawBossArena(t);return;}
     const sky=g.createLinearGradient(0,0,0,FLOOR);sky.addColorStop(0,'#77bde6');sky.addColorStop(1,'#edf7ff');rect(0,0,W,H,sky);
     ellipse(770,110,39,39,'#fff0ad');
     for(let i=0;i<7;i++){const x=((i*190-d*.21)%1100+1100)%1100-85;ellipse(x,115+(i%3)*58,48,15,'#fff');ellipse(x+20,102+(i%3)*58,27,22,'#fff');}
@@ -956,7 +1243,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       text('BOOM!',x,b.y-r*.5,23,'#812e29','center');
     }
     for(const p of effects){g.globalAlpha=Math.min(1,p.life*3);ellipse(p.x,p.y,3,3,p.color);}g.globalAlpha=1;
-    vicar(t);for(const b of bolts)drawBolt(b);
+    vicar(t);for(const b of bolts)drawBolt(b);drawWaterFlights();drawPickupLabels();
     if(bombFx){
       const q=1-bombFx.life/.65;
       g.save();g.globalAlpha=Math.max(0,bombFx.life/.65)*.18;rect(0,TOP,W,H-TOP,'#fff3a0');g.restore();
@@ -964,7 +1251,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       holyProjectile(bombFx.x,by,'bible',q*2,1.5);holyProjectile(bombFx.x+30,by-9,'cross',q*2,1.3);
       g.save();g.globalAlpha=Math.max(0,1-q);g.beginPath();g.arc(bombFx.x,by,20+q*180,0,Math.PI*2);g.strokeStyle='#f5ce72';g.lineWidth=6;g.stroke();g.restore();
     }
-    rect(0,0,W,TOP,'#f6f9fc');text('LEVEL '+level,16,24,15);text('Police passes: '+policePasses,118,23,13,'#226843');text('♥ '+lives+'/9',16,49,22,lives<=2?'#bf443c':'#344e6b');text(money(cash),118,49,20,'#226843');
+    rect(0,0,W,TOP,'#f6f9fc');text('LEVEL '+level,16,24,15);text('Police passes: '+policePasses,118,23,13,'#226843');text('Holy water: '+holyWater,310,19,15,'#175b96');text('♥ '+lives+'/9',16,49,22,lives<=2?'#bf443c':'#344e6b');text(money(cash),118,49,20,'#226843');
     text(churchName(level),W-15,23,12,'#203047','right');
     const secs=Math.ceil((goal-d)/currentSpeed());text(secs+'s',W-15,48,21,'#203047','right');
     rect(255,25,489,12,'#d7e2eb');rect(255,25,489*d/goal,12,'#4a9e77');
@@ -990,7 +1277,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     if (!Audio) return;
     let ac, music, fx, master, noise, enabled = true;
     let step = 0, next = 0, playing = false;
-    const beat = 60 / 124;
+    const beat = 60 / 136;
     const soundBtn = document.createElement('button');
     soundBtn.type = 'button';
     soundBtn.textContent = '🔊 Sound on';
@@ -1058,21 +1345,24 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       list.forEach((n,i)=>tone(hz(n),hz(n),0.19,vol,type,t+i*spacing));
     }
     // Original angelic choir/orchestral sting, with vowel formants and a cathedral reverb.
-    let cathedralWet=null;
-    function cathedralReverb(){
-      if(cathedralWet)return cathedralWet;
+    let cathedralWet=null,musicChoirWet=null;
+    function cathedralReverb(output=fx){
+      const isMusic=output===music;
+      const cached=isMusic?musicChoirWet:cathedralWet;
+      if(cached)return cached;
       try{
         const reverb=ac.createConvolver(),wet=ac.createGain();
-        const length=Math.floor(ac.sampleRate*1.65),ir=ac.createBuffer(2,length,ac.sampleRate);
+        const length=Math.floor(ac.sampleRate*(isMusic?.86:1.65)),ir=ac.createBuffer(2,length,ac.sampleRate);
         for(let ch=0;ch<2;ch++){
           const a=ir.getChannelData(ch);
           for(let i=0;i<length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/length,3.2);
         }
-        reverb.buffer=ir;wet.gain.value=.24;reverb.connect(wet);wet.connect(fx);cathedralWet=reverb;
-      }catch(_){cathedralWet=null;}
-      return cathedralWet;
+        reverb.buffer=ir;wet.gain.value=isMusic?.20:.24;reverb.connect(wet);wet.connect(output);
+        if(isMusic)musicChoirWet=reverb;else cathedralWet=reverb;
+        return reverb;
+      }catch(_){return null;}
     }
-    function choirVoice(note,t,duration,volume,position=0){
+    function choirVoice(note,t,duration,volume,position=0,output=fx){
       const env=ac.createGain(),source=ac.createGain();
       source.gain.value=.52;
       env.gain.setValueAtTime(.0001,t);
@@ -1086,7 +1376,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
         f.type='bandpass';f.frequency.value=frequency+position*32;f.Q.value=Q;gain.gain.value=weight;
         source.connect(f);f.connect(gain);gain.connect(env);
       }
-      env.connect(fx);const rev=cathedralReverb();if(rev)env.connect(rev);
+      env.connect(output);const rev=cathedralReverb(output);if(rev)env.connect(rev);
       const lfo=ac.createOscillator(),vibrato=ac.createGain();
       lfo.frequency.value=5.1+position*.19;vibrato.gain.value=9;
       lfo.connect(vibrato);lfo.start(t);lfo.stop(t+duration+.04);
@@ -1177,6 +1467,12 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       const t=ac.currentTime;
       if(kind==='scream')runnerScream(duration);
       if(kind==='runnerBoom'){if(runnerVoice){runnerVoice.gain.cancelScheduledValues(t);runnerVoice.gain.setTargetAtTime(.0001,t,.012);runnerVoice=null;}tone(135,35,.38,.22,'sine');hiss(.35,.17,t,fx,650);}
+      if(kind==='bossIntro'){tone(72,48,.65,.23,'sawtooth');notes([43,46,49,55],.13,'triangle',.22);}
+      if(kind==='bossCharge')tone(145,360,.36,.15,'triangle');
+      if(kind==='bossLaunch'){tone(310,82,.24,.19,'sawtooth');hiss(.11,.12,t,fx,1400);}
+      if(kind==='bossWin')notes([60,64,67,72,76,84],.09,'triangle',.20);
+      if(kind==='waterThrow')tone(220,610,.18,.09,'sine');
+      if(kind==='waterSplash'){hiss(.20,.15,t,fx,1150);tone(490,190,.17,.10,'sine');}
       if(kind==='snakeHiss')hiss(.42,.19,t,fx,2600);
       if(kind==='snakeBite'){tone(580,95,.22,.21,'sawtooth');tone(165,320,.35,.12,'triangle',t+.12,fx);hiss(.15,.12,t,fx,2100);}
       if(kind==='flap') tone(230,590,0.115,0.075,'sine');
@@ -1194,22 +1490,88 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     }
 
     soundEffect=effect;
-    // Original 124 BPM four-bar house pattern: kick, hats, bass and chord stabs.
-    const chords=[[57,60,64,67],[53,57,60,64],[60,64,67,71],[55,59,62,65]];
-    const bass=[33,29,36,31];
-    const melody=[76,79,81,84,79,76,74,72];
-    function house(t,k) {
-      const pos=k%16,bar=Math.floor(k/16)%4;
-      if(pos%4===0) tone(145,44,0.22,0.52,'sine',t,music);
-      if(pos%4===2) hiss(0.10,0.24,t,music,6500);
-      if(pos%8===4) hiss(0.13,0.25,t,music,1700);
-      if(pos%4===2 || pos===15) tone(hz(bass[bar]+(pos===15?12:0)),hz(bass[bar]),0.17,0.24,'triangle',t,music);
-      if(pos===2||pos===6||pos===11||pos===14) {
-        chords[bar].forEach(n=>tone(hz(n),hz(n),0.13,0.065,'triangle',t,music));
+    // "Heavenly House": an original eight-bar 136 BPM hymn/techno-house loop.
+    // Four bars of verse, followed by four bars of rhythmically chopped AH choir.
+    // C major: C – G – Am – F | F – C – G – C. The last two bars resolve like a hymn.
+    const chords=[
+      [60,64,67,72],[59,62,67,71],[57,60,64,69],[57,60,65,69],
+      [57,60,65,72],[60,64,67,72],[59,62,67,74],[60,64,67,72]
+    ];
+    const bass=[36,31,33,29,29,36,31,36];
+    // Verse motifs and a distinct, syllabic chorus with a held opening vowel.
+    const verse=[
+      [[2,72],[6,76],[10,79],[14,76]],[[2,74],[6,71],[10,67],[14,71]],
+      [[2,72],[6,76],[10,81],[14,79]],[[2,77],[6,76],[10,72],[14,69]]
+    ];
+    const chorus=[
+      [[0,72,3.6],[4,77,1.2],[6,76,1.2],[8,77,1.25],[10,81,1.2],[12,77,1.25],[14,72,1.4]],
+      [[0,79,3.6],[4,76,1.2],[6,79,1.2],[8,84,1.25],[10,79,1.2],[12,76,1.25],[14,72,1.4]],
+      [[0,74,3.6],[4,79,1.2],[6,77,1.2],[8,74,1.25],[10,71,1.2],[12,74,1.25],[14,79,1.4]],
+      [[0,76,3.6],[4,79,1.2],[6,76,1.2],[8,72,1.25],[10,76,1.2],[12,72,3.4]]
+    ];
+    function danceSynth(note,t,duration,volume,kind){
+      const o=ac.createOscillator(),filter=ac.createBiquadFilter(),env=ac.createGain();
+      const isBass=kind==='bass';
+      o.type=isBass?'sawtooth':kind==='organ'?'triangle':'sawtooth';
+      o.frequency.value=hz(note);
+      filter.type='lowpass';filter.Q.value=isBass?1.4:.7;
+      filter.frequency.setValueAtTime(isBass?1050:kind==='organ'?1900:2750,t);
+      filter.frequency.exponentialRampToValueAtTime(isBass?150:kind==='organ'?900:560,t+duration*.85);
+      env.gain.setValueAtTime(.0001,t);
+      env.gain.exponentialRampToValueAtTime(volume,t+Math.min(.016,duration*.20));
+      env.gain.setValueAtTime(volume*(kind==='organ'?.72:.55),t+duration*.48);
+      env.gain.exponentialRampToValueAtTime(.0001,t+duration);
+      o.connect(filter);filter.connect(env);env.connect(music);
+      o.start(t);o.stop(t+duration+.014);
+    }
+    function house(t,k){
+      const pos=k%16,bar=Math.floor(k/16)%8,isChorus=bar>=4;
+      const sub=beat/4;
+      // Four-to-the-floor kick, claps and a bright offbeat open hi-hat.
+      if(pos%4===0){
+        tone(155,42,.22,.66,'sine',t,music);
+        tone(72,42,.105,.16,'triangle',t,music);
+        hiss(.022,.09,t,music,3000);
       }
-      if(pos===3||pos===7||pos===10||pos===15) {
-        const n=melody[(bar*2+Math.floor(pos/4))%melody.length];
-        tone(hz(n),hz(n),0.11,0.10,'sine',t,music);
+      if(pos%4===2)hiss(.115,.22,t,music,6800);
+      if(pos%8===4){hiss(.13,.23,t,music,1700);hiss(.045,.11,t+.014,music,4200);}
+      if(isChorus&&pos%2===1)hiss(.037,.075,t,music,8500);
+      if(pos%4===2||pos===15||isChorus&&pos===7){
+        const n=bass[bar]+(pos===15?12:0);
+        danceSynth(n,t,sub*1.65,.31,'bass');
+        tone(hz(n),hz(n),sub*1.55,.26,'sine',t,music);
+      }
+      // Warm church-organ chords alternate with short bright dance stabs.
+      if(pos===0||pos===8){
+        for(const n of chords[bar].slice(0,3)){
+          danceSynth(n,t,beat*1.65,.095,'organ');
+          tone(hz(n+12),hz(n+12),beat*1.40,.028,'sine',t,music);
+        }
+      }
+      if(pos===2||pos===6||pos===10||pos===14){
+        for(const n of chords[bar])danceSynth(n,t,sub*1.45,isChorus?.07:.085,'pluck');
+      }
+      if(!isChorus){
+        const phrase=verse[bar].find(p=>p[0]===pos);
+        if(phrase){
+          tone(hz(phrase[1]),hz(phrase[1]),sub*1.6,.16,'triangle',t,music);
+          tone(hz(phrase[1]+12),hz(phrase[1]+12),sub*.9,.045,'sine',t,music);
+        }
+        if(bar===3&&pos===12){hiss(beat*.70,.11,t,music,2400);}
+      }else{
+        const phrase=chorus[bar-4].find(p=>p[0]===pos);
+        if(phrase){
+          const [_,lead,len]=phrase,duration=sub*len;
+          // Strong, shaped AH syllables sing the hook, with real harmonic backing.
+          choirVoice(lead,t,duration,.48,2,music);
+          choirVoice(chords[bar][1],t+.006,duration,.27,-1,music);
+          if(pos===0||pos===8||bar===7&&pos===12){
+            choirVoice(chords[bar][2],t+.011,duration,.27,0,music);
+            choirVoice(chords[bar][0],t+.016,duration,.19,-2,music);
+          }
+          // A faint organ/choir doubling keeps the vocal melody clear on phone speakers.
+          tone(hz(lead),hz(lead),duration*.85,.045,'triangle',t,music);
+        }
       }
     }
     function musicTick() {
@@ -1217,7 +1579,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       const shouldPlay=enabled&&mode==='play';
       if(shouldPlay!==playing){
         playing=shouldPlay;
-        music.gain.setTargetAtTime(playing?0.14:0,ac.currentTime,0.04);
+        music.gain.setTargetAtTime(playing?0.17:0,ac.currentTime,0.04);
         next=ac.currentTime+0.04;
       }
       if(!playing)return;
@@ -1238,7 +1600,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       else if(/exorcism strike/i.test(t))effect('lightning');
       else if(/armour absorbed|pass used|smash/i.test(t))effect('shield');
       else if(/collision|whistleblower!/i.test(t))effect('hit');
-      else if(/donation/i.test(t))effect('coin');
+      else if(/donation|vulnerable boy:/i.test(t))effect('coin');
       else if(/secret escape tunnel/i.test(t))effect('tunnel');
       else if(/collected|unlocked|exorcism power|bent evangelical officer/i.test(t))effect('pickup');
     };
