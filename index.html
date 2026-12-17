@@ -64,7 +64,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   <p class="rules" style="font-size:13px;margin:4px 0">Collect donations; open Shop or buy vehicles with 1, 2, 3 or 4. Scrolling speed increases by 12% of the starting speed each level. All vehicles fly 20% faster. Car &amp; gun car: 2 protected collisions per level. Monster truck: ram two ground obstacles, then avoid one to recharge. Private jet: unlimited gun + 3 screen-clearing bombs per level.</p>
   <p class="desktop-instructions" style="font-size:14px;margin:12px 0 6px">SPACE / tap to flap • All weapons fire automatically • Jet: FIRE or F drops a bomb • P to pause</p>
   <p class="mobile-instructions" style="font-size:14px;font-weight:600;margin:8px 0">Tap anywhere to fly · Weapons fire automatically · Shop pauses the game</p>
-  <p class="rules" style="font-size:13px;margin:0">Angel Dust: +1 life • Vulnerable Adult: £4,000 +1 life • Tithings: £5,000 • Vulnerable Adult with Kids: £10,000 +1 life • Vulnerable Boy: £10,000 • Holy Water Bucket: automatically clears the next obstacle • Evangelical Mini Gun: 5 seconds of four-barrel automatic fire • Political Influence: +1 life &amp; 15 seconds of firepower • Exorcism Power: +1 life &amp; 2 automatic lightning strikes • Bent Evangelical Officer: +1 life &amp; 1 police pass • Secret Escape Tunnel: +1 life (jump in through the first half of the floor) • Whistleblower: −2 lives • Officers / ex members: −1 life • Maximum 9 lives • Screaming bomber: fly above the blast ring! • Head of Snake: avoid the rising head or suffer 15 seconds of shaky flight. • Red devils: instant death on contact; only holy water or jet bombs can clear them. • From level 2, defeat the Infernal Serpent boss before the church grows. Holy fire is automatic during boss fights.</p>
+  <p class="rules" style="font-size:13px;margin:0">Angel Dust: +1 life • Vulnerable Adult: £4,000 +1 life • Tithings: £5,000 • Vulnerable Adult with Kids: £10,000 +1 life • Vulnerable Boy: £10,000 • Holy Water Bucket: automatically clears the next obstacle • Evangelical Mini Gun: 5 seconds of four-barrel automatic fire • Political Influence: +1 life &amp; 15 seconds of firepower • Exorcism Power: +1 life &amp; 2 automatic lightning strikes • Bent Evangelical Officer: +1 life &amp; 1 police pass • Secret Escape Tunnel: +1 life (jump in through the first half of the floor) • Whistleblower: −2 lives • Officers / ex members: −1 life • Maximum 9 lives • Screaming bomber: fly above the blast ring! • Head of Snake: avoid the rising head or suffer 15 seconds of shaky flight. • Gay Rights tunnel (the vicar’s nightmare): fly above it; drains all cash and one life, immune to weapons • Red devils: instant death on contact; only holy water or jet bombs can clear them. • From level 2, defeat the Infernal Serpent boss before the church grows. Holy fire is automatic during boss fights.</p>
 </div>
 <script>
 (()=>{
@@ -157,7 +157,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   const halfWidth=()=> (vehicle===4?55:vehicle===3?45:vehicle?36:18)*scale();
   const topExtent=()=>39*scale(), bottomExtent=()=> (vehicle===4?26:vehicle===3?38:vehicle?34:33)*scale();
   const scale=()=>.70+lives*.10;
-  const speed=220;
+  const speed=242;
   const levelSpeed=()=>speed*(1+.12*(level-1));
   const currentSpeed=()=>levelSpeed()*(vehicle?1.2:1);
   function message(t){notice=t;noticeTime=1.7;}
@@ -205,6 +205,11 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
         const dh=100,dw=82,dy=[TOP+22,(TOP+FLOOR-dh)/2,FLOOR-dh][Math.floor(rnd(0,3))];
         items.push({type:'devil',x:cursor+145,y:dy,w:dw,h:dh});
         cursor+=370;
+      }
+      // An intact accountability tunnel forces a high route; no weapons clear it.
+      if(count%8===6){
+        items.push({type:'rightsTunnel',x:cursor+145,y:FLOOR-175,w:330,h:175});
+        cursor+=600;
       }
       // The Head of Snake has its own clear slot and lurks just below the ground.
       if(count%5===2){
@@ -312,7 +317,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     // Only objects intersecting the visible playfield disappear. Collectibles and optional tunnels are safe.
     for(const a of items){
       const x=a.x-d;
-      if(a.destroyed||isPickup(a)||x>=W||x+a.w<=0||a.y+a.h<=TOP||a.y>=H)continue;
+      if(a.destroyed||isPickup(a)||a.type==='rightsTunnel'||x>=W||x+a.w<=0||a.y+a.h<=TOP||a.y>=H)continue;
       a.used=true;a.destroyed=true;cleared++;
       burst(x+a.w/2,a.y+a.h/2,'#ffd36b');
     }
@@ -352,7 +357,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   function burst(x,y,color){for(let i=0;i<14;i++)effects.push({x,y,vx:rnd(-100,100),vy:rnd(-100,100),life:rnd(.3,.7),color});}
   function isPolice(a){return a.type==='station'||a.type==='car';}
   function isPickup(a){return ['dust','adults','political','exorcism','tithings','family','bentOfficer','boy','holyWater','minigun'].includes(a.type);}
-  function floorObstacle(a){return !isPickup(a)&&a.y+a.h>=FLOOR-50;}
+  function floorObstacle(a){return !isPickup(a)&&a.type!=='rightsTunnel'&&a.y+a.h>=FLOOR-50;}
   function isPerson(a){return ['whistle','officer','exmember'].includes(a.type);}
   function strike(){
     if(exorcism<=0||boltCooldown>0)return;
@@ -393,7 +398,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     }
     waterFlights=waterFlights.filter(f=>!f.done);
     if(holyWater<=0||waterCooldown>0||waterFlights.length)return;
-    const target=boss?(boss.waterUsed?null:boss):items.filter(a=>!a.used&&!a.destroyed&&!a.waterTarget&&!isPickup(a)&&a.x-d+a.w>PX+halfWidth()&&a.x-d<=PX+440).sort((a,b)=>a.x-b.x)[0];
+    const target=boss?(boss.waterUsed?null:boss):items.filter(a=>!a.used&&!a.destroyed&&!a.waterTarget&&!isPickup(a)&&a.type!=='rightsTunnel'&&a.x-d+a.w>PX+halfWidth()&&a.x-d<=PX+440).sort((a,b)=>a.x-b.x)[0];
     if(!target)return;
     if(boss)target.waterUsed=true;else target.waterTarget=true;
     holyWater--;waterCooldown=.55;
@@ -631,7 +636,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       p.spin+=dt*8;
       const old=p.x;p.x+=(p.speed|| (p.rocket?540:690))*dt;
       for(const a of items){
-        if(a.used||a.waterTarget||isPickup(a)||a.type==='devil'||(p.kind!=='rhetoric'&&!isPolice(a)&&a.type!=='bomber'&&!(a.type==='snake'&&a.rise>.42))||(a.type==='snake'&&a.rise<=.42))continue;
+        if(a.used||a.waterTarget||isPickup(a)||a.type==='devil'||a.type==='rightsTunnel'||(p.kind!=='rhetoric'&&!isPolice(a)&&a.type!=='bomber'&&!(a.type==='snake'&&a.rise>.42))||(a.type==='snake'&&a.rise<=.42))continue;
         const x=a.x-d;
         if(p.y+(p.rocket?12:0)>=a.y&&p.y-(p.rocket?12:0)<=a.y+a.h&&p.x>=x&&old<=x+a.w){
           if(a.type==='bomber')explodeRunner(a);else{a.used=true;a.destroyed=true;burst(x+a.w/2,a.y+a.h/2,'#efb950');}p.dead=true;break;
@@ -651,6 +656,14 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       if(a.type==='devil'&&mode==='play'){
         a.used=true;a.collided=true;lives=0;mode='lost';endFire();
         message('Instant death: Devil collision!');burst(PX,y,'#fa6155');soundEffect('devilDeath');break;
+      }
+      if(a.type==='rightsTunnel'){
+        a.used=true;a.collided=true;
+        const lostCash=cash;cash=0;affordableMask=0;lives=Math.max(0,lives-1);
+        message('Gay Rights tunnel: −'+money(lostCash)+' · −1 life');
+        burst(PX,y,'#c9afff');soundEffect('devilDeath');
+        if(!lives){mode='lost';endFire();break;}
+        continue;
       }
       if(isPickup(a)){
         a.used=true;
@@ -1143,6 +1156,41 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     text(label,xx+w/2,top+fs+3,fs,'#fff','center');
     ellipse(p.x,p.y,6,4,'#fff3ab');poly([[p.x+4,p.y-5],[p.x+17,p.y],[p.x+4,p.y+5]],'#ffe494');
   }
+  function drawRightsTunnel(a,x,t){
+    const cx=x+a.w/2,top=a.y,bottom=a.y+a.h;
+    g.save();
+    // A stormy architectural obstacle, framed as the corrupt vicar's nightmare.
+    const stone=g.createLinearGradient(x,top,x,bottom);
+    stone.addColorStop(0,'#524169');stone.addColorStop(1,'#211d34');
+    g.fillStyle=stone;g.beginPath();g.roundRect(x,top,a.w,a.h,18);g.fill();
+    g.strokeStyle='#bdace2';g.lineWidth=3;g.stroke();
+    for(let i=0;i<5;i++){
+      const inset=12+i*17;
+      const grad=g.createLinearGradient(0,top+inset,0,bottom);
+      grad.addColorStop(0,i%2?'#655079':'#30243e');grad.addColorStop(1,'#110e20');
+      g.fillStyle=grad;g.beginPath();
+      g.moveTo(x+inset,bottom);g.lineTo(x+inset,top+65);
+      g.quadraticCurveTo(x+inset,top+inset,cx,top+inset);
+      g.quadraticCurveTo(x+a.w-inset,top+inset,x+a.w-inset,top+65);
+      g.lineTo(x+a.w-inset,bottom);g.closePath();g.fill();
+      g.strokeStyle='#8d78aa';g.lineWidth=2;g.stroke();
+    }
+    ellipse(cx,bottom-13,85,12,'#241d38');
+    // Equality emblem, not an enemy character.
+    rect(cx-27,bottom-62,54,9,'#c3b5e5');rect(cx-27,bottom-42,54,9,'#c3b5e5');
+    const pulse=.65+.35*Math.sin(t/160);
+    for(const side of [x+16,x+a.w-16]){
+      g.globalAlpha=pulse;rect(side-4,top+62,8,44,'#ffcc72');g.globalAlpha=1;
+    }
+    g.fillStyle='#171325';g.strokeStyle='#e0d1ff';g.lineWidth=2.5;
+    g.beginPath();g.roundRect(x+17,top+11,a.w-34,76,9);g.fill();g.stroke();
+    text('GAY RIGHTS',cx,top+37,26,'#fff','center');
+    text("VICAR’S NIGHTMARE",cx,top+57,15,'#dfcaff','center');
+    text(a.used?'CASH ALREADY LOST':'ALL CASH  •  −1 LIFE',cx,top+77,17,'#ffe39a','center');
+    g.fillStyle='#221b35';g.beginPath();g.roundRect(cx-110,top-39,220,31,7);g.fill();
+    text('↑ FLY OVER  •  NO WEAPONS',cx,top-18,15,'#fff','center');
+    g.restore();
+  }
   function drawDevil(a,x,t){
     const cx=x+a.w/2,yy=a.y;
     // Bright red silhouette with an unmistakable black-and-yellow lethal warning.
@@ -1310,8 +1358,8 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     for(const a of items){
       const x=a.x-d;
       if(x+a.w<-100||x>W+100||a.destroyed||(a.used&&isPickup(a)))continue;
-      g.globalAlpha=a.used&&a.type!=='snake'?.35:1;
-      if(a.type==='station')station(a,x);else if(a.type==='car')car(a,x,t);else if(a.type==='whistle')whistle(a,x);else if(isPerson(a))person(a,x);else if(a.type==='bomber')runner(a,x,t);else if(a.type==='snake')drawSnake(a,x,t);else if(a.type==='devil')drawDevil(a,x,t);else pickup(a,x,t);
+      g.globalAlpha=a.used&&a.type!=='snake'&&a.type!=='rightsTunnel'?.35:1;
+      if(a.type==='station')station(a,x);else if(a.type==='car')car(a,x,t);else if(a.type==='whistle')whistle(a,x);else if(isPerson(a))person(a,x);else if(a.type==='bomber')runner(a,x,t);else if(a.type==='snake')drawSnake(a,x,t);else if(a.type==='devil')drawDevil(a,x,t);else if(a.type==='rightsTunnel')drawRightsTunnel(a,x,t);else pickup(a,x,t);
       g.globalAlpha=1;
     }
     if(goal-d<W+240)church(goal-d+PX,FLOOR,level);
