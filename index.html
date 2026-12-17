@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flappy Vicar V16</title><meta name="description" content="The Road to Salvation — a cartoon arcade game."><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flappy Vicar V18</title><meta name="description" content="The Road to Salvation — a cartoon arcade game."><style>
 body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} button:disabled{opacity:.5} [data-action="flap"]{background:#397a59;color:white;border:0;border-radius:8px;padding:11px 22px;font:inherit;font-weight:bold}
 @media(max-width:600px){body{padding:5px!important} #flappy-vicar-v10{margin:6px auto!important} #flappy-vicar-v10 h2{font-size:18px;margin-bottom:6px!important} #flappy-vicar-v10 canvas{border-radius:8px!important} #flappy-vicar-v10 button{padding:9px 12px!important;font-size:13px!important} #flappy-vicar-v10 p{font-size:12px!important;line-height:1.35}}
 #flappy-vicar-v10 .game-screen{position:relative;line-height:0}
@@ -9,7 +9,18 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
 #flappy-vicar-v10 [data-action="fire"] .hold-meter{position:absolute;bottom:0;left:0;height:4px;width:var(--hold,0%);background:#ffe06b;pointer-events:none}
 @media(max-width:600px){#flappy-vicar-v10 [data-action="fire"]{right:6px;bottom:6px;min-width:78px;min-height:54px;max-width:124px}}
 /* Touch mode: one-tap flight, automatic weapons, and a simple pausable shop. */
-#flappy-vicar-v10 [data-action="shop"]{display:none}
+#flappy-vicar-v10 [data-action="shop"]{display:inline-block;background:#356960;color:white;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+#flappy-vicar-v10 .shop-panel{display:none!important}
+#flappy-vicar-v10.shop-open .shop-panel{display:flex!important}
+#flappy-vicar-v10.shop-hint [data-action="shop"]{animation:shopPulse 1s ease-in-out infinite;outline:3px solid #eead26;outline-offset:3px}
+@keyframes shopPulse{0%,100%{box-shadow:0 0 0 0 #ffc84eaa;outline-offset:2px}50%{box-shadow:0 0 0 8px #ffc84e44;outline-offset:5px}}
+#flappy-vicar-v10 .shop-reminder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#14263bb8;border-radius:14px;line-height:1.3;touch-action:manipulation;padding:10px;box-sizing:border-box;cursor:pointer}
+#flappy-vicar-v10 .shop-reminder[hidden]{display:none}
+#flappy-vicar-v10 .shop-reminder-card{background:#fff9e5;border:2px solid #edb744;border-radius:14px;max-width:460px;width:90%;box-sizing:border-box;padding:clamp(12px,3vw,24px);box-shadow:0 5px 18px #14263b55;color:#203047}
+#flappy-vicar-v10 .shop-reminder-card strong{font-size:clamp(18px,3vw,28px);display:block;color:#27664a}
+#flappy-vicar-v10 .shop-reminder-card p{margin:8px 0 12px;font-size:clamp(13px,2vw,17px)}
+#flappy-vicar-v10 .shop-reminder-card button{background:#356960;color:#fff;border:0;border-radius:8px;padding:10px 16px;font:700 15px system-ui,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#flappy-vicar-v10.shop-hint [data-action="shop"]{animation:none;outline:4px solid #eead26}}
 #flappy-vicar-v10.touch-mode [data-action="flap"]{display:none!important}
 #flappy-vicar-v10.touch-mode [data-action="shop"]{display:inline-block;background:#356960;color:white;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700}
 #flappy-vicar-v10.touch-mode .shop-panel{display:none!important}
@@ -30,6 +41,13 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   <div class="game-screen">
   <canvas width="900" height="510" tabindex="0" aria-label="Flappy Vicar. Space or tap to fly; F or Fire to shoot; hold Fire to drop one jet bomb." style="width:100%;height:auto;display:block;border-radius:14px;touch-action:none;background:#bde8ff"></canvas>
   <button data-action="fire" type="button" disabled aria-label="Fire weapon"><span data-fire-label>FIRE</span><small data-fire-hint>Locked</small><span class="hold-meter" aria-hidden="true"></span></button>
+  <div class="shop-reminder" hidden>
+    <div class="shop-reminder-card" role="status" aria-live="polite">
+      <strong>£10,000 collected!</strong>
+      <p>You can now buy a car in the shop. Open the highlighted Shop button to upgrade, or keep flying.</p>
+      <button type="button" data-action="hint-continue">Continue · <span data-hint-seconds>10</span>s</button>
+    </div>
+  </div>
   </div>
   <div class="main-controls" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px">
     <button data-action="shop" type="button" aria-expanded="false">Shop</button>
@@ -43,10 +61,10 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     <button type="button" data-buy="3" style="padding:9px 12px;border:1px solid #b0c0d0;border-radius:8px;background:#edf4fb;color:#203047;font:inherit;cursor:pointer">Monster truck · £25,000</button>
     <button type="button" data-buy="4" style="padding:9px 12px;border:1px solid #b0c0d0;border-radius:8px;background:#edf4fb;color:#203047;font:inherit;cursor:pointer">Private jet · £30,000</button>
   </div>
-  <p class="rules" style="font-size:13px;margin:4px 0">Collect donations; buy vehicles with 1, 2, 3 or 4. All vehicles fly 20% faster. Car &amp; gun car: 2 protected collisions per level. Monster truck: ram two ground obstacles, then avoid one to recharge. Private jet: unlimited gun + 3 screen-clearing bombs per level.</p>
+  <p class="rules" style="font-size:13px;margin:4px 0">Collect donations; open Shop or buy vehicles with 1, 2, 3 or 4. Scrolling speed increases by 10% of the starting speed each level. All vehicles fly 20% faster. Car &amp; gun car: 2 protected collisions per level. Monster truck: ram two ground obstacles, then avoid one to recharge. Private jet: unlimited gun + 3 screen-clearing bombs per level.</p>
   <p class="desktop-instructions" style="font-size:14px;margin:12px 0 6px">SPACE / tap to flap • F / FIRE to shoot • Jet: hold FIRE or F for a bomb • P to pause</p>
   <p class="mobile-instructions" style="font-size:14px;font-weight:600;margin:8px 0">Tap anywhere to fly · Weapons fire automatically · Shop pauses the game</p>
-  <p class="rules" style="font-size:13px;margin:0">Angel Dust: +1 life • Vulnerable Adult: £4,000 +1 life • Tithings: £5,000 • Vulnerable Adult with Kids: £10,000 +1 life • Political Influence: +1 life &amp; 15 seconds of firepower • Exorcism Power: +1 life &amp; 2 automatic lightning strikes • Bent Evangelical Officer: +1 life &amp; 1 police pass • Secret Escape Tunnel: +1 life (jump in through the first half of the floor) • Whistleblower: −2 lives • Officers / ex members: −1 life • Maximum 9 lives • Screaming bomber: fly above the blast ring!</p>
+  <p class="rules" style="font-size:13px;margin:0">Angel Dust: +1 life • Vulnerable Adult: £4,000 +1 life • Tithings: £5,000 • Vulnerable Adult with Kids: £10,000 +1 life • Political Influence: +1 life &amp; 15 seconds of firepower • Exorcism Power: +1 life &amp; 2 automatic lightning strikes • Bent Evangelical Officer: +1 life &amp; 1 police pass • Secret Escape Tunnel: +1 life (jump in through the first half of the floor) • Whistleblower: −2 lives • Officers / ex members: −1 life • Maximum 9 lives • Screaming bomber: fly above the blast ring! • Head of Snake: avoid the rising head or suffer 15 seconds of shaky flight.</p>
 </div>
 <script>
 (()=>{
@@ -61,6 +79,21 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   const shopBtn=root.querySelector('[data-action="shop"]');
   let touchMode=typeof window.matchMedia==='function'&&window.matchMedia('(pointer: coarse)').matches;
   let shopOpen=false,shopResume=false;
+  const hintPanel=root.querySelector('.shop-reminder'),hintSeconds=root.querySelector('[data-hint-seconds]');
+  let shopHintShown=false,hintUntil=0;
+  function hideShopHint(){
+    hintUntil=0;hintPanel.hidden=true;root.classList.remove('shop-hint');
+  }
+  function finishShopHint(){
+    if(mode!=='shopHint')return;
+    hideShopHint();mode='play';syncButtons();c.focus();
+  }
+  function showShopHint(){
+    shopHintShown=true;mode='shopHint';endFire();
+    hintUntil=performance.now()+10000;
+    hintSeconds.textContent='10';hintPanel.hidden=false;
+    root.classList.add('shop-hint');syncButtons();
+  }
   function setTouchMode(on){
     touchMode=on;root.classList.toggle('touch-mode',on);
     c.setAttribute('aria-label',on?'Flappy Vicar. Tap to flap. Weapons fire automatically. Tap Fire to drop a jet bomb.':'Flappy Vicar. Space or tap to fly; F or Fire to shoot; hold Fire to drop one jet bomb.');
@@ -74,7 +107,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     shopResume=false;syncButtons();c.focus();
   }
   function toggleShop(){
-    if(!touchMode)return;
+    if(mode==='shopHint')finishShopHint();
     if(shopOpen){closeShop();return;}
     shopOpen=true;root.classList.add('shop-open');
     shopBtn.setAttribute('aria-expanded','true');
@@ -115,18 +148,21 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   const topExtent=()=>39*scale(), bottomExtent=()=> (vehicle===4?26:vehicle===3?38:vehicle?34:33)*scale();
   const scale=()=>.70+lives*.10;
   const speed=192;
-  const currentSpeed=()=>speed*(vehicle?1.2:1);
+  const levelSpeed=()=>speed*(1+.10*(level-1));
+  const currentSpeed=()=>levelSpeed()*(vehicle?1.2:1);
   function message(t){notice=t;noticeTime=1.7;}
   let blessingTime=0;
+  let venomTime=0,venomPhase=0,venomOffset=0;
   function reset(keep=false){
+    hideShopHint();
     shopOpen=false;shopResume=false;root.classList.remove('shop-open');shopBtn.setAttribute('aria-expanded','false');
-    blessingTime=0;
-    if(!keep){lives=3;exorcism=0;cash=0;vehicle=0;policePasses=0;}
+    blessingTime=0;venomPhase=0;venomOffset=0;if(!keep)venomTime=0;
+    if(!keep){lives=3;exorcism=0;cash=0;vehicle=0;policePasses=0;shopHintShown=false;}
     ramStreak=0;carArmor=vehicle===1||vehicle===2?2:0;
     bombs=vehicle===4?3:0;bombFx=null;runnerBlasts=[];shotIndex=0;
     boltCooldown=0;bolts=[];tunnels=[];activeTunnel=null;
     y=245;v=0;d=0;shield=0;armed=0;cooldown=0;noticeTime=0;endFire();shots=[];effects=[];items=[];
-    goal=speed*(75+Math.min(level-1,8)*7);
+    goal=levelSpeed()*(75+Math.min(level-1,8)*7);
     let count=0;
     for(let x=650;x<goal-800;){
       const h=rnd(100,170),w=rnd(90,132),lane=Math.floor(rnd(0,3));
@@ -151,6 +187,11 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       }
       if(count%4===1){
         items.push({type:'bomber',x:cursor+130,y:FLOOR-75,w:62,h:75,running:false,runTime:0});cursor+=310;
+      }
+      // The Head of Snake has its own clear slot and lurks just below the ground.
+      if(count%5===2){
+        items.push({type:'snake',x:cursor+100,y:FLOOR,w:88,h:0,rise:0,warned:false,bitten:false});
+        cursor+=285;
       }
       // A mix of lower-flight collectibles, with predictable opportunities for all three types.
       if(count%2===0){
@@ -198,19 +239,21 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     });
     const shopText=shopOpen?'Close shop':'Shop · '+money(cash);
     if(shopBtn.textContent!==shopText)shopBtn.textContent=shopText;
-    pauseBtn.textContent=mode==='paused'?'Resume':'Pause';
+    pauseBtn.textContent=(mode==='paused'||mode==='shopHint')?'Resume':'Pause';
   }
   function flap(){
     if(shopOpen){closeShop();return;}
+    if(mode==='shopHint'){finishShopHint();return;}
     if(mode==='blessing')return;
     if(mode==='paused'){mode='play';syncButtons();return;}
     if(mode==='won'){level++;reset(true);}
     if(mode==='lost'){level=1;reset();}
     if(mode==='ready')mode='play';
-    if(mode==='play')v=-340;
+    if(mode==='play')v=-340*(venomTime>0?.76+.24*Math.sin(venomPhase*.61):1);
   }
   function purchase(n){
-    if(!['play','paused','won'].includes(mode)||n<=vehicle||n>4||cash<prices[n])return false;
+    if(!['play','paused','won','shopHint'].includes(mode)||n<=vehicle||n>4||cash<prices[n])return false;
+    if(mode==='shopHint')finishShopHint();
     cash-=prices[n];vehicle=n;ramStreak=0;carArmor=n===1||n===2?2:0;cooldown=0;
     bombs=n===4?3:0;bombFx=null;
     message(vehicleNames[n]+' purchased!');syncButtons();return true;
@@ -238,8 +281,9 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     message('Screen cleared! '+cleared+' obstacles · '+bombs+'/3 bombs left');
     syncButtons();return true;
   }
-  function pause(){if(shopOpen){closeShop();return;}if(mode==='play')mode='paused';else if(mode==='paused')mode='play';endFire();syncButtons();}
+  function pause(){if(mode==='shopHint'){finishShopHint();return;}if(shopOpen){closeShop();return;}if(mode==='play')mode='paused';else if(mode==='paused')mode='play';endFire();syncButtons();}
   shopBtn.addEventListener('click',toggleShop);
+  hintPanel.addEventListener('click',finishShopHint);
   root.querySelector('[data-action="flap"]').addEventListener('pointerdown',e=>{e.preventDefault();c.focus();flap();});
   start.addEventListener('click',()=>{level=1;reset();c.focus();flap();});
   pauseBtn.addEventListener('click',()=>{pause();c.focus();});
@@ -269,7 +313,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     if(e.code==='KeyP'&&!e.repeat){e.preventDefault();pause();}
   });
   document.addEventListener('keyup',e=>{if(e.code==='KeyF')endFire();});
-  window.addEventListener('blur',()=>{endFire();if(mode==='play')pause();});
+  window.addEventListener('blur',()=>{endFire();if(mode==='shopHint'){hideShopHint();mode='paused';syncButtons();}else if(mode==='play')pause();});
   function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h);}
   function ellipse(x,y,rx,ry,color,rot=0){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,rot,0,Math.PI*2);g.fill();}
   function text(t,x,y,size=18,color='#203047',align='left'){g.font='bold '+size+'px system-ui,sans-serif';g.fillStyle=color;g.textAlign=align;g.fillText(t,x,y);}
@@ -292,6 +336,42 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   function hit(a){
     const s=scale(),x=a.x-d;
     return x<PX+halfWidth() && x+a.w>PX-halfWidth() && y+bottomExtent()>a.y && y-topExtent()<a.y+a.h;
+  }
+  function updateSnake(a,dt){
+    if(a.destroyed)return;
+    const ahead=a.x-d-PX, speedNow=currentSpeed();
+    if(!a.warned&&ahead<speedNow*1.0+70&&ahead>0){
+      a.warned=true;soundEffect('snakeHiss');
+      burst(a.x-d+a.w/2,FLOOR-5,'#9e794a');
+    }
+    // A brief soil warning, then a fast upward lunge; retract after the player passes.
+    const attack=!a.bitten&&ahead<speedNow*.60+55&&ahead+a.w>-halfWidth()-12;
+    if(attack&&!a.launched){
+      // Aim once at the player's current height; never chase them after the lunge.
+      a.launched=true;a.targetHeight=clamp(FLOOR+24-y,62,174);
+    }
+    a.rise=clamp(a.rise+(attack?dt/.20:-dt/.29),0,1);
+    a.h=(a.targetHeight||174)*a.rise;a.y=FLOOR-a.h;
+  }
+  function snakeHit(a){
+    if(a.rise<.42||a.bitten||a.destroyed)return false;
+    const x=a.x-d;
+    // Only the exposed head and jaws bite; the buried body is not a collision.
+    return x+5<PX+halfWidth()&&x+82>PX-halfWidth()&&
+      y+bottomExtent()>a.y+3&&y-topExtent()<Math.min(FLOOR,a.y+53);
+  }
+  function snakeBite(a){
+    a.bitten=true;a.used=true;a.collided=true;
+    venomTime=15;
+    message('Head of Snake bite! Shaky flight for 15 seconds!');
+    burst(PX,y,'#95bf50');soundEffect('snakeBite');
+  }
+  function venomStep(dt){
+    venomTime=Math.max(0,venomTime-dt);
+    venomPhase+=dt*Math.PI*2*2.8;
+    const next=venomTime>0?Math.min(1,venomTime)*30*Math.sin(venomPhase):0;
+    // Apply the oscillation to real flight position, not just the artwork.
+    y+=next-venomOffset;venomOffset=next;
   }
   // World-space sloped tunnel with a solid floor and ceiling while inside.
   function tunnelBounds(t,worldX){
@@ -339,6 +419,12 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     soundEffect('runnerBoom');
   }
   function update(dt){
+    if(mode==='shopHint'){
+      const remaining=Math.max(0,Math.ceil((hintUntil-performance.now())/1000));
+      if(remaining===0)finishShopHint();
+      else if(hintSeconds.textContent!==String(remaining))hintSeconds.textContent=String(remaining);
+      return;
+    }
     if(mode==='blessing'){
       const before=blessingTime;
       blessingTime=Math.min(BLESS_END,blessingTime+dt);
@@ -349,6 +435,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     if(mode!=='play')return;
     const previousX=d+PX,previousY=y;
     d=Math.min(goal,d+currentSpeed()*dt);v=Math.min(460,v+850*dt);y+=v*dt;
+    if(venomTime>0||venomOffset!==0)venomStep(dt);
     const s=scale(),lo=TOP+topExtent(),hi=FLOOR-bottomExtent();
     if(y<lo){y=lo;v=0;}if(y>hi){y=hi;v=0;}
     tunnelPhysics(previousX,previousY);
@@ -357,6 +444,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     boltCooldown=Math.max(0,boltCooldown-dt);
     strike();
     for(const a of items){
+      if(a.type==='snake'){updateSnake(a,dt);continue;}
       if(a.type!=='bomber'||a.used)continue;
       const x=a.x-d;
       if(x<W-100&&x>PX&&!a.running){a.running=true;soundEffect('scream',Math.max(.45,(x-PX-148)/(currentSpeed()+75)-.07));}
@@ -380,7 +468,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       p.spin+=dt*8;
       const old=p.x;p.x+=(p.rocket?540:690)*dt;
       for(const a of items){
-        if(a.used||(!isPolice(a)&&a.type!=='bomber'))continue;
+        if(a.used||(!isPolice(a)&&a.type!=='bomber'&&!(a.type==='snake'&&a.rise>.42)))continue;
         const x=a.x-d;
         if(p.y+(p.rocket?12:0)>=a.y&&p.y-(p.rocket?12:0)<=a.y+a.h&&p.x>=x&&old<=x+a.w){
           if(a.type==='bomber')explodeRunner(a);else{a.used=true;a.destroyed=true;burst(x+a.w/2,a.y+a.h/2,'#efb950');}p.dead=true;break;
@@ -389,6 +477,10 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     }
     shots=shots.filter(p=>!p.dead&&p.x<W+30);
     for(const a of items){
+      if(a.type==='snake'){
+        if(mode==='play'&&snakeHit(a))snakeBite(a);
+        continue;
+      }
       if(a.used||!hit(a))continue;
       if(a.type==='bomber'){explodeRunner(a);continue;}
       if(isPickup(a)){
@@ -432,6 +524,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     for(const p of effects){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=170*dt;p.life-=dt;}
     effects=effects.filter(p=>p.life>0);
     if(d>=goal&&mode==='play'){mode='blessing';blessingTime=0;endFire();}
+    else if(mode==='play'&&!shopHintShown&&vehicle===0&&cash>=prices[1])showShopHint();
     syncButtons();
   }
   const churchNames=['Wooden Shed','Village Church','Town Church','City Cathedral','Megachurch'];
@@ -805,6 +898,40 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     }
     g.restore();
   }
+  function drawSnake(a,x,t){
+    const cx=x+58,top=a.y;
+    // The dirt mound and small stones are visible even before the snake emerges.
+    ellipse(x+44,FLOOR+1,46,10,'#8b6c48');
+    ellipse(x+44,FLOOR-1,29,6,'#a58456');
+    ellipse(x+10,FLOOR-5,7,4,'#c0a071');ellipse(x+73,FLOOR-3,7,4,'#70563f');
+    if(a.warned&&a.rise<.42&&!a.bitten&&x+a.w>PX){
+      text('!',x+44,FLOOR-19,25,'#805328','center');
+    }
+    if(a.rise<=0)return;
+    g.save();g.beginPath();g.rect(x-12,TOP,112,FLOOR-TOP);g.clip();
+    // Curved neck rises out of the dirt, with a pale belly and dark scale markings.
+    g.lineCap='round';g.lineWidth=33;g.strokeStyle='#336f40';
+    g.beginPath();g.moveTo(cx,FLOOR+12);g.bezierCurveTo(cx+31,FLOOR-(FLOOR-top)*.37,cx-14,top+63,cx,top+30);g.stroke();
+    g.lineWidth=22;g.strokeStyle='#77ae55';g.stroke();
+    for(let yy=top+50;yy<FLOOR-5;yy+=22){
+      ellipse(cx+2,yy,6,3,'#4a8b46',-.4);
+    }
+    // Large green head faces the incoming vicar, with an open cartoon jaw.
+    ellipse(x+42,top+23,40,26,'#275f38');
+    ellipse(x+40,top+19,38,22,'#7bbd59');
+    ellipse(x+25,top+35,25,16,'#23533b');
+    ellipse(x+23,top+35,23,10,'#542d43');
+    poly([[x+9,top+28],[x+18,top+28],[x+13,top+40]],'#fff8dc');
+    poly([[x+28,top+27],[x+36,top+26],[x+31,top+39]],'#fff8dc');
+    ellipse(x+26,top+11,9,10,'#f9e683');ellipse(x+24,top+11,2.6,7,'#20292a');
+    ellipse(x+9,top+19,3,2,'#31583b');
+    if(!a.bitten){
+      const tongue=4*Math.sin(t/65);
+      g.strokeStyle='#db596c';g.lineWidth=3;g.beginPath();g.moveTo(x+6,top+38);g.lineTo(x-3,top+39+tongue);g.lineTo(x-9,top+35+tongue);g.moveTo(x-3,top+39+tongue);g.lineTo(x-10,top+43+tongue);g.stroke();
+    }
+    g.restore();
+    if(a.rise>.6)text('HEAD OF SNAKE',x+42,top-10,12,'#285d3a','center');
+  }
   function draw(t){
     if(mode==='blessing'||mode==='won'){drawBlessing(t);return;}
     const sky=g.createLinearGradient(0,0,0,FLOOR);sky.addColorStop(0,'#77bde6');sky.addColorStop(1,'#edf7ff');rect(0,0,W,H,sky);
@@ -816,8 +943,8 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     for(const a of items){
       const x=a.x-d;
       if(x+a.w<-100||x>W+100||a.destroyed||(a.used&&isPickup(a)))continue;
-      g.globalAlpha=a.used?.35:1;
-      if(a.type==='station')station(a,x);else if(a.type==='car')car(a,x,t);else if(a.type==='whistle')whistle(a,x);else if(isPerson(a))person(a,x);else if(a.type==='bomber')runner(a,x,t);else pickup(a,x,t);
+      g.globalAlpha=a.used&&a.type!=='snake'?.35:1;
+      if(a.type==='station')station(a,x);else if(a.type==='car')car(a,x,t);else if(a.type==='whistle')whistle(a,x);else if(isPerson(a))person(a,x);else if(a.type==='bomber')runner(a,x,t);else if(a.type==='snake')drawSnake(a,x,t);else pickup(a,x,t);
       g.globalAlpha=1;
     }
     if(goal-d<W+240)church(goal-d+PX,FLOOR,level);
@@ -841,10 +968,11 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     text(churchName(level),W-15,23,12,'#203047','right');
     const secs=Math.ceil((goal-d)/currentSpeed());text(secs+'s',W-15,48,21,'#203047','right');
     rect(255,25,489,12,'#d7e2eb');rect(255,25,489*d/goal,12,'#4a9e77');
-    text((vehicle?vehicleNames[vehicle]+(vehicle===4?' · Bombs '+bombs+'/3':vehicle===3?' · Rams '+(2-ramStreak)+'/2':' · Armour '+carArmor+'/2')+' · 120%'+'  •  ':armed>0?'FIREPOWER '+Math.ceil(armed)+'s  •  ':'')+'⚡ '+exorcism+'  •  '+Math.floor(d/goal*100)+'%',503,52,13,'#98652b','center');
+    text((vehicle?vehicleNames[vehicle]+(vehicle===4?' · Bombs '+bombs+'/3':vehicle===3?' · Rams '+(2-ramStreak)+'/2':' · Armour '+carArmor+'/2')+' · '+Math.round(currentSpeed()/speed*100)+'%'+'  •  ':armed>0?'FIREPOWER '+Math.ceil(armed)+'s  •  ':'')+'⚡ '+exorcism+'  •  '+Math.floor(d/goal*100)+'%',503,52,13,'#98652b','center');
     if(activeTunnel){rect(16,74,204,24,'#536d50');text('INSIDE SECRET TUNNEL',118,91,12,'#fff','center');}
+    if(venomTime>0){rect(315,FLOOR+3,270,23,'#305f3e');text('SNAKE BITE · SHAKY FLIGHT '+Math.ceil(venomTime)+'s',450,FLOOR+19,13,'#fff5ce','center');}
     if(noticeTime>0){rect(250,71,440,31,'#fff');text(notice,470,91,14,'#203047','center');}
-    if(mode!=='play'){
+    if(mode!=='play'&&mode!=='shopHint'){
       rect(0,0,W,H,'rgba(20,38,59,.67)');
       const title=mode==='ready'?'FLAPPY VICAR':mode==='won'?'HALLELUJAH!':mode==='lost'?'OUT OF LIVES':'PAUSED';
       text(title,W/2,211,44,'white','center');
@@ -1049,6 +1177,8 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       const t=ac.currentTime;
       if(kind==='scream')runnerScream(duration);
       if(kind==='runnerBoom'){if(runnerVoice){runnerVoice.gain.cancelScheduledValues(t);runnerVoice.gain.setTargetAtTime(.0001,t,.012);runnerVoice=null;}tone(135,35,.38,.22,'sine');hiss(.35,.17,t,fx,650);}
+      if(kind==='snakeHiss')hiss(.42,.19,t,fx,2600);
+      if(kind==='snakeBite'){tone(580,95,.22,.21,'sawtooth');tone(165,320,.35,.12,'triangle',t+.12,fx);hiss(.15,.12,t,fx,2100);}
       if(kind==='flap') tone(230,590,0.115,0.075,'sine');
       if(kind==='coin') notes([72,79,84],0.06,'triangle',0.20);
       if(kind==='pickup') notes([67,72,76],0.05,'sine',0.17);
