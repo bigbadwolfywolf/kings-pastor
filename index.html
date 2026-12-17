@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flappy Vicar V21</title><meta name="description" content="The Road to Salvation — a cartoon arcade game."><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flappy Vicar V22</title><meta name="description" content="The Road to Salvation — a cartoon arcade game."><style>
 body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} button:disabled{opacity:.5} [data-action="flap"]{background:#397a59;color:white;border:0;border-radius:8px;padding:11px 22px;font:inherit;font-weight:bold}
 @media(max-width:600px){body{padding:5px!important} #flappy-vicar-v10{margin:6px auto!important} #flappy-vicar-v10 h2{font-size:18px;margin-bottom:6px!important} #flappy-vicar-v10 canvas{border-radius:8px!important} #flappy-vicar-v10 button{padding:9px 12px!important;font-size:13px!important} #flappy-vicar-v10 p{font-size:12px!important;line-height:1.35}}
 #flappy-vicar-v10 .game-screen{position:relative;line-height:0}
 #flappy-vicar-v10 [data-action="fire"]{position:absolute;right:10px;bottom:10px;min-width:82px;min-height:56px;max-width:155px;border:2px solid rgba(255,255,255,.85);border-radius:14px;padding:9px 13px;background:rgba(125,52,45,.86);color:white;font:700 16px/1.1 system-ui,sans-serif;box-shadow:0 2px 7px #26334355;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;overflow:hidden}
 #flappy-vicar-v10 [data-action="fire"] small{display:block;font-size:10px;font-weight:600;margin-top:4px;line-height:1.1}
-#flappy-vicar-v10 [data-action="fire"]:disabled{opacity:.38}
+#flappy-vicar-v10 [data-action="fire"]:disabled{display:none}
 #flappy-vicar-v10 [data-action="fire"] .hold-meter{position:absolute;bottom:0;left:0;height:4px;width:var(--hold,0%);background:#ffe06b;pointer-events:none}
 @media(max-width:600px){#flappy-vicar-v10 [data-action="fire"]{right:6px;bottom:6px;min-width:78px;min-height:54px;max-width:124px}}
 /* Touch mode: one-tap flight, automatic weapons, and a simple pausable shop. */
@@ -39,7 +39,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
 <div id="flappy-vicar-v10" style="max-width:900px;margin:20px auto;font-family:system-ui,sans-serif;text-align:center;color:#203047">
   <h2 style="margin:0 0 12px">Flappy Vicar: The Road to Salvation</h2>
   <div class="game-screen">
-  <canvas width="900" height="510" tabindex="0" aria-label="Flappy Vicar. Space or tap to fly; F or Fire to shoot; hold Fire to drop one jet bomb." style="width:100%;height:auto;display:block;border-radius:14px;touch-action:none;background:#bde8ff"></canvas>
+  <canvas width="900" height="510" tabindex="0" aria-label="Flappy Vicar. Space or tap to fly. All weapons fire automatically. F or Fire drops one jet bomb." style="width:100%;height:auto;display:block;border-radius:14px;touch-action:none;background:#bde8ff"></canvas>
   <button data-action="fire" type="button" disabled aria-label="Fire weapon"><span data-fire-label>FIRE</span><small data-fire-hint>Locked</small><span class="hold-meter" aria-hidden="true"></span></button>
   <div class="shop-reminder" hidden>
     <div class="shop-reminder-card" role="status" aria-live="polite">
@@ -62,9 +62,9 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     <button type="button" data-buy="4" style="padding:9px 12px;border:1px solid #b0c0d0;border-radius:8px;background:#edf4fb;color:#203047;font:inherit;cursor:pointer">Private jet · £30,000</button>
   </div>
   <p class="rules" style="font-size:13px;margin:4px 0">Collect donations; open Shop or buy vehicles with 1, 2, 3 or 4. Scrolling speed increases by 10% of the starting speed each level. All vehicles fly 20% faster. Car &amp; gun car: 2 protected collisions per level. Monster truck: ram two ground obstacles, then avoid one to recharge. Private jet: unlimited gun + 3 screen-clearing bombs per level.</p>
-  <p class="desktop-instructions" style="font-size:14px;margin:12px 0 6px">SPACE / tap to flap • F / FIRE to shoot • Jet: hold FIRE or F for a bomb • P to pause</p>
+  <p class="desktop-instructions" style="font-size:14px;margin:12px 0 6px">SPACE / tap to flap • All weapons fire automatically • Jet: FIRE or F drops a bomb • P to pause</p>
   <p class="mobile-instructions" style="font-size:14px;font-weight:600;margin:8px 0">Tap anywhere to fly · Weapons fire automatically · Shop pauses the game</p>
-  <p class="rules" style="font-size:13px;margin:0">Angel Dust: +1 life • Vulnerable Adult: £4,000 +1 life • Tithings: £5,000 • Vulnerable Adult with Kids: £10,000 +1 life • Vulnerable Boy: £3,000 • Holy Water Bucket: automatically clears the next obstacle • Political Influence: +1 life &amp; 15 seconds of firepower • Exorcism Power: +1 life &amp; 2 automatic lightning strikes • Bent Evangelical Officer: +1 life &amp; 1 police pass • Secret Escape Tunnel: +1 life (jump in through the first half of the floor) • Whistleblower: −2 lives • Officers / ex members: −1 life • Maximum 9 lives • Screaming bomber: fly above the blast ring! • Head of Snake: avoid the rising head or suffer 15 seconds of shaky flight. • From level 2, defeat the Infernal Serpent boss before the church grows. Holy fire is automatic during boss fights.</p>
+  <p class="rules" style="font-size:13px;margin:0">Angel Dust: +1 life • Vulnerable Adult: £4,000 +1 life • Tithings: £5,000 • Vulnerable Adult with Kids: £10,000 +1 life • Vulnerable Boy: £3,000 • Holy Water Bucket: automatically clears the next obstacle • Evangelical Mini Gun: 20 seconds of four-barrel automatic fire • Political Influence: +1 life &amp; 15 seconds of firepower • Exorcism Power: +1 life &amp; 2 automatic lightning strikes • Bent Evangelical Officer: +1 life &amp; 1 police pass • Secret Escape Tunnel: +1 life (jump in through the first half of the floor) • Whistleblower: −2 lives • Officers / ex members: −1 life • Maximum 9 lives • Screaming bomber: fly above the blast ring! • Head of Snake: avoid the rising head or suffer 15 seconds of shaky flight. • From level 2, defeat the Infernal Serpent boss before the church grows. Holy fire is automatic during boss fights.</p>
 </div>
 <script>
 (()=>{
@@ -75,7 +75,6 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   const c=root.querySelector('canvas'), g=c.getContext('2d'), W=900,H=510,FLOOR=480,TOP=64,PX=138;
   const start=root.querySelector('[data-action="start"]'),fireBtn=root.querySelector('[data-action="fire"]'),pauseBtn=root.querySelector('[data-action="pause"]');
   const fireLabel=fireBtn.querySelector('[data-fire-label]'),fireHint=fireBtn.querySelector('[data-fire-hint]');
-  const fireHoldThreshold=.7;
   const shopBtn=root.querySelector('[data-action="shop"]');
   let touchMode=typeof window.matchMedia==='function'&&window.matchMedia('(pointer: coarse)').matches;
   let shopOpen=false,shopResume=false;
@@ -96,7 +95,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   }
   function setTouchMode(on){
     touchMode=on;root.classList.toggle('touch-mode',on);
-    c.setAttribute('aria-label',on?'Flappy Vicar. Tap to flap. Weapons fire automatically. Tap Fire to drop a jet bomb.':'Flappy Vicar. Space or tap to fly; F or Fire to shoot; hold Fire to drop one jet bomb.');
+    c.setAttribute('aria-label',on?'Flappy Vicar. Tap to flap. Weapons fire automatically. Tap Fire to drop a jet bomb.':'Flappy Vicar. Space or tap to fly. All weapons fire automatically. F or Fire drops one jet bomb.');
   }
   setTouchMode(touchMode);
   function closeShop(){
@@ -115,29 +114,21 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     if(shopResume){mode='paused';endFire();}
     syncButtons();
   }
-  let fireHoldTime=0,fireBombUsed=false,firePointer=null;
-  function beginFire(){
-    if(mode!=='play'||!canFire()||heldFire)return;
-    heldFire=true;fireHoldTime=0;fireBombUsed=false;shoot();
-  }
-  function endFire(){heldFire=false;fireHoldTime=0;fireBombUsed=false;firePointer=null;}
+  function endFire(){heldFire=false;}
   function fireTick(dt){
-    if(touchMode){
-      if(mode==='play'&&canFire())shoot();
-      return;
-    }
-    if(!heldFire||mode!=='play'||!canFire()){if(heldFire)endFire();return;}
-    fireHoldTime+=dt;
-    if(vehicle===4&&bombs>0&&!fireBombUsed&&fireHoldTime>=fireHoldThreshold){
-      fireBombUsed=true;dropBomb();
-    }
-    shoot();
+    if(mode!=='play')return;
+    if(canFire())shoot();
+    miniCooldown=Math.max(0,miniCooldown-dt);
+    if(miniTime>0&&miniCooldown<=0)shootMini();
   }
 
   const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   let level=1,lives=3,y=245,v=0,d=0,goal=14400,items=[],shots=[],effects=[],mode='ready',shield=0,armed=0,cooldown=0,last=0,notice='',noticeTime=0,heldFire=false;
   let exorcism=0,boltCooldown=0,bolts=[];
   let holyWater=0,waterFlights=[],waterCooldown=0;
+  let miniTime=0,miniCooldown=0,miniIndex=0;
+  const miniWords=['Love bombing','Them vs us','Isolation','Fear'];
+  const miniColors=['#a63168','#9a5121','#6650a5','#a33136'];
   let tunnels=[],activeTunnel=null;
   let cash=0,vehicle=0,ramStreak=0,carArmor=0;
   let bombs=0,bombFx=null,policePasses=0,runnerBlasts=[],shotIndex=0,soundEffect=()=>{};
@@ -145,7 +136,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   const buyBtns=[1,2,3,4].map(n=>root.querySelector('[data-buy="'+n+'"]'));
   const money=n=>'£'+n.toLocaleString('en-GB');
   let boss=null;
-  const canFire=()=>!!boss||armed>0||vehicle>=2;
+  const canFire=()=>!!boss||armed>0||vehicle>=1;
   const halfWidth=()=> (vehicle===4?55:vehicle===3?45:vehicle?36:18)*scale();
   const topExtent=()=>39*scale(), bottomExtent=()=> (vehicle===4?26:vehicle===3?38:vehicle?34:33)*scale();
   const scale=()=>.70+lives*.10;
@@ -158,7 +149,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   function reset(keep=false){
     hideShopHint();
     shopOpen=false;shopResume=false;root.classList.remove('shop-open');shopBtn.setAttribute('aria-expanded','false');
-    boss=null;
+    boss=null;miniCooldown=0;miniIndex=0;if(!keep)miniTime=0;
     if(keep)holyWater+=waterFlights.length;else holyWater=0;waterFlights=[];waterCooldown=0;
     blessingTime=0;venomPhase=0;venomOffset=0;if(!keep)venomTime=0;
     if(!keep){lives=3;exorcism=0;cash=0;vehicle=0;policePasses=0;shopHintShown=false;}
@@ -221,6 +212,9 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       if(count%5===1){
         items.push({type:'holyWater',x:cursor+25,y:FLOOR-70,w:56,h:56});cursor+=145;
       }
+      if(count%6===3){
+        items.push({type:'minigun',x:cursor+25,y:FLOOR-68,w:86,h:58});cursor+=175;
+      }
       // Reserve a clear, optional bonus tunnel with room to line up at its entrance.
       if(count%7===4 && cursor+1000<goal-400){
         const tunnel={x:cursor+150,w:520,roof:151,height:175,drop:138,entered:false};
@@ -233,14 +227,12 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     mode='ready';syncButtons();
   }
   function syncButtons(){
-    fireBtn.disabled=touchMode?!(mode==='play'&&vehicle===4&&bombs>0):!(mode==='play'&&canFire());
-    const label=touchMode?'FIRE 💣':vehicle===3?'BAZOOKA':'FIRE';
-    const hint=touchMode?'Tap: '+bombs+'/3 bombs':boss&&vehicle!==4?'Auto fire':vehicle===4?(bombs>0?'Hold: 💣 '+bombs+'/3':'Bombs empty'):canFire()?'Hold to shoot':'Locked';
-    if(fireLabel.textContent!==label)fireLabel.textContent=label;
+    fireBtn.disabled=!(mode==='play'&&vehicle===4&&bombs>0);
+    if(fireLabel.textContent!=='FIRE 💣')fireLabel.textContent='FIRE 💣';
+    const hint='Tap: '+bombs+'/3 bombs';
     if(fireHint.textContent!==hint)fireHint.textContent=hint;
-    const meter=!touchMode&&vehicle===4&&bombs>0&&heldFire&&!fireBombUsed?Math.min(100,fireHoldTime/fireHoldThreshold*100):0;
-    fireBtn.style.setProperty('--hold',meter+'%');
-    fireBtn.setAttribute('aria-label',touchMode?'Drop one bomb; '+bombs+' left':vehicle===4?'Fire gun; hold for one bomb. '+bombs+' bombs left':'Fire weapon; hold to shoot');
+    fireBtn.style.setProperty('--hold','0%');
+    fireBtn.setAttribute('aria-label','Drop one bomb; '+bombs+' left');
     buyBtns.forEach((btn,i)=>{
       const n=i+1;
       btn.disabled=vehicle>=n||cash<prices[n]||!['play','paused','won'].includes(mode);
@@ -270,10 +262,17 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   }
   function shoot(){
     if(mode!=='play'||!canFire()||cooldown>0)return;
-    const mounted=vehicle>=2,rocket=vehicle===3;
-    cooldown=boss?(rocket?.56:mounted?.26:.44):(rocket?.65:mounted?.15:.19);
+    const mounted=vehicle>=1,rocket=vehicle===3;
+    cooldown=boss?(rocket?.56:vehicle>=2?.26:.44):(rocket?.65:vehicle>=2?.15:vehicle===1?.42:.19);
     shots.push({x:PX+(mounted?52:26)*scale(),y:y+(rocket?-3:mounted?7:8)*scale(),rocket,kind:shotIndex++%2?'cross':'bible',spin:0});
     if(vehicle===2)shots.push({x:PX+49*scale(),y:y+16*scale(),rocket:false,kind:shotIndex++%2?'cross':'bible',spin:0});
+  }
+  function shootMini(){
+    miniCooldown=.19;
+    const barrel=miniIndex++%4;
+    shots.push({x:PX+(vehicle?64:57)*scale(),y:y+(barrel*7-6)*scale(),
+      kind:'rhetoric',label:miniWords[barrel],color:miniColors[barrel],barrel,rocket:false,spin:0,speed:760});
+    soundEffect('miniFire');
   }
   function dropBomb(){
     if(mode!=='play'||vehicle!==4||bombs<=0)return false;
@@ -308,25 +307,16 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   fireBtn.addEventListener('pointerdown',e=>{
     e.preventDefault();e.stopPropagation();
     if(e.pointerType==='touch'&&!touchMode){setTouchMode(true);syncButtons();}
-    if(fireBtn.disabled)return;
-    if(touchMode){dropBomb();c.focus();return;}
-    if(firePointer!==null)return;
-    firePointer=e.pointerId;
-    try{fireBtn.setPointerCapture(e.pointerId);}catch(_){}
-    beginFire();
+    if(!fireBtn.disabled){dropBomb();c.focus();}
   });
-  for(const event of ['pointerup','pointercancel','lostpointercapture'])fireBtn.addEventListener(event,e=>{
-    if(firePointer!==e.pointerId)return;
-    endFire();c.focus();
-  });
-  fireBtn.addEventListener('click',e=>{if(e.detail===0&&!heldFire){if(touchMode)dropBomb();else shoot();}});
+  fireBtn.addEventListener('click',e=>{if(e.detail===0&&!fireBtn.disabled)dropBomb();});
   fireBtn.addEventListener('contextmenu',e=>e.preventDefault());
   buyBtns.forEach((btn,i)=>btn.addEventListener('click',()=>{if(purchase(i+1)&&shopOpen)closeShop();c.focus();}));
   c.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='touch'&&!touchMode){setTouchMode(true);syncButtons();}c.focus();flap();});
   document.addEventListener('keydown',e=>{
     if(!root.contains(document.activeElement))return;
     if(e.code==='Space' && document.activeElement===c){e.preventDefault();if(!e.repeat)flap();}
-    if(e.code==='KeyF'){e.preventDefault();if(!e.repeat){if(touchMode&&vehicle===4)dropBomb();else beginFire();}}
+    if(e.code==='KeyF'){e.preventDefault();if(!e.repeat&&vehicle===4)dropBomb();}
     if(['Digit1','Digit2','Digit3','Digit4'].includes(e.code)&&!e.repeat){e.preventDefault();purchase(Number(e.code.slice(-1)));}
     if(e.code==='KeyP'&&!e.repeat){e.preventDefault();pause();}
   });
@@ -338,7 +328,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
   function poly(points,color){g.fillStyle=color;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();}
   function burst(x,y,color){for(let i=0;i<14;i++)effects.push({x,y,vx:rnd(-100,100),vy:rnd(-100,100),life:rnd(.3,.7),color});}
   function isPolice(a){return a.type==='station'||a.type==='car';}
-  function isPickup(a){return ['dust','adults','political','exorcism','tithings','family','bentOfficer','boy','holyWater'].includes(a.type);}
+  function isPickup(a){return ['dust','adults','political','exorcism','tithings','family','bentOfficer','boy','holyWater','minigun'].includes(a.type);}
   function floorObstacle(a){return !isPickup(a)&&a.y+a.h>=FLOOR-50;}
   function isPerson(a){return ['whistle','officer','exmember'].includes(a.type);}
   function strike(){
@@ -519,17 +509,17 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     const bossTop=TOP+157*b.scale+4,bossBottom=FLOOR-100*b.scale;
     b.y=(bossTop+bossBottom)/2+Math.sin(b.age*.75)*(bossBottom-bossTop)/2;
     b.flash=Math.max(0,b.flash-dt);
-    shield=Math.max(0,shield-dt);armed=Math.max(0,armed-dt);
+    shield=Math.max(0,shield-dt);armed=Math.max(0,armed-dt);miniTime=Math.max(0,miniTime-dt);
     cooldown=Math.max(0,cooldown-dt);noticeTime=Math.max(0,noticeTime-dt);
     v=Math.min(460,v+850*dt);y+=v*dt;
     if(venomTime>0||venomOffset!==0)venomStep(dt);
     const lo=TOP+topExtent(),hi=FLOOR-bottomExtent();
     if(y<lo){y=lo;v=0;}if(y>hi){y=hi;v=0;}
     // All players receive automatic holy fire; equipped weapons retain their upgrades.
-    shoot();fireTick(dt);waterStrike(dt);
+    fireTick(dt);waterStrike(dt);
     if(b.hp<=0){finishBoss();return;}
     for(const p of shots){
-      p.x+=(p.rocket?540:690)*dt;p.spin+=dt*8;
+      p.x+=(p.speed|| (p.rocket?540:690))*dt;p.spin+=dt*8;
       if(bossHit(b,p)){
         p.dead=true;b.hp=Math.max(0,b.hp-(p.rocket?3:1));b.flash=.09;
         burst(p.x,p.y,'#e7c464');
@@ -587,7 +577,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     const s=scale(),lo=TOP+topExtent(),hi=FLOOR-bottomExtent();
     if(y<lo){y=lo;v=0;}if(y>hi){y=hi;v=0;}
     tunnelPhysics(previousX,previousY);
-    shield=Math.max(0,shield-dt);armed=Math.max(0,armed-dt);cooldown=Math.max(0,cooldown-dt);noticeTime=Math.max(0,noticeTime-dt);
+    shield=Math.max(0,shield-dt);armed=Math.max(0,armed-dt);miniTime=Math.max(0,miniTime-dt);cooldown=Math.max(0,cooldown-dt);noticeTime=Math.max(0,noticeTime-dt);
     fireTick(dt);waterStrike(dt);
     boltCooldown=Math.max(0,boltCooldown-dt);
     strike();
@@ -615,9 +605,9 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     runnerBlasts=runnerBlasts.filter(b=>b.life>0);
     for(const p of shots){
       p.spin+=dt*8;
-      const old=p.x;p.x+=(p.rocket?540:690)*dt;
+      const old=p.x;p.x+=(p.speed|| (p.rocket?540:690))*dt;
       for(const a of items){
-        if(a.used||a.waterTarget||(!isPolice(a)&&a.type!=='bomber'&&!(a.type==='snake'&&a.rise>.42)))continue;
+        if(a.used||a.waterTarget||isPickup(a)||(p.kind!=='rhetoric'&&!isPolice(a)&&a.type!=='bomber'&&!(a.type==='snake'&&a.rise>.42))||(a.type==='snake'&&a.rise<=.42))continue;
         const x=a.x-d;
         if(p.y+(p.rocket?12:0)>=a.y&&p.y-(p.rocket?12:0)<=a.y+a.h&&p.x>=x&&old<=x+a.w){
           if(a.type==='bomber')explodeRunner(a);else{a.used=true;a.destroyed=true;burst(x+a.w/2,a.y+a.h/2,'#efb950');}p.dead=true;break;
@@ -635,12 +625,13 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       if(a.type==='bomber'){explodeRunner(a);continue;}
       if(isPickup(a)){
         a.used=true;
-        const lifeGain=!['tithings','boy','holyWater'].includes(a.type);
+        const lifeGain=!['tithings','boy','holyWater','minigun'].includes(a.type);
         if(lifeGain)lives=Math.min(9,lives+1);
         if(a.type==='adults'||a.type==='family'||a.type==='tithings'||a.type==='boy'){
           const donation=a.type==='adults'?4000:a.type==='family'?10000:a.type==='boy'?3000:5000;
           cash+=donation;message((a.type==='boy'?'Vulnerable Boy: ':'Donation ')+'+'+money(donation)+(lifeGain?' · +1 life (max 9)':''));
         }else if(a.type==='holyWater'){holyWater++;message('Holy Water Bucket collected! '+holyWater+' ready');}
+        else if(a.type==='minigun'){miniTime=20;miniCooldown=0;miniIndex=0;message('Evangelical Mini Gun! 20 seconds of automatic fire');}
         else if(a.type==='political'){armed=15;message('Political Influence: firepower unlocked!');}
         else if(a.type==='exorcism'){exorcism+=2;message('Exorcism Power! '+exorcism+' lightning strikes');}
         else if(a.type==='bentOfficer'){policePasses++;message('Bent Evangelical Officer! +1 life & police pass');}
@@ -923,7 +914,8 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
 
     const cx=x+a.w/2,cy=a.y+24;
     ellipse(cx,cy,26+Math.sin(t/160)*2,25,'#fff1b6');
-    if(a.type==='holyWater'){waterBucketArt(cx,cy,1);}
+    if(a.type==='minigun'){miniGunArt(cx-20,cy,.82);}
+    else if(a.type==='holyWater'){waterBucketArt(cx,cy,1);}
     else if(a.type==='dust'){
       rect(cx-12,cy-15,24,31,'#e4b342');rect(cx-14,cy-20,28,8,'#8f6844');text('✦',cx,cy+9,23,'white','center');
     }else if(a.type==='tithings'){
@@ -937,6 +929,19 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       rect(cx-18,cy-15,36,29,'#328970');text('★',cx,cy+9,25,'#fff','center');
     }
 
+  }
+  function miniGunArt(cx,cy,size=1){
+    g.save();g.translate(cx,cy);g.scale(size,size);
+    // Original exaggerated, four-colour fantasy blaster; each tube matches a word projectile.
+    ellipse(-3,0,24,22,'#35405d');ellipse(-8,0,15,15,'#667897');
+    rect(-18,17,12,12,'#342f49');rect(-11,-22,23,11,'#586c91');
+    for(let i=0;i<4;i++){
+      const yy=i*9-15;
+      rect(6,yy,54,7,'#263145');rect(12,yy+1,41,4,miniColors[i]);
+      ellipse(60,yy+3.5,4,4,'#151d31');ellipse(60,yy+3.5,2,2,'#f4c56c');
+    }
+    rect(15,-18,6,38,'#a9afb9');rect(43,-18,6,38,'#a9afb9');
+    g.restore();
   }
   function waterBucketArt(cx,cy,size=1){
     g.save();g.translate(cx,cy);g.scale(size,size);
@@ -966,7 +971,8 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     political:{title:['Political','Influence'],reward:'+1 life · firepower',power:true},
     exorcism:{title:['Exorcism Power'],reward:'+1 life · 2 bolts',power:true},
     bentOfficer:{title:['Bent Evangelical','Officer'],reward:'+1 life · police pass',power:true},
-    holyWater:{title:['Holy Water','Bucket'],reward:'Clears 1 obstacle',power:true}
+    holyWater:{title:['Holy Water','Bucket'],reward:'Clears 1 obstacle',power:true},
+    minigun:{title:['Evangelical','Mini Gun'],reward:'20s auto fire',power:true}
   };
   function drawPickupLabels(){
     // Compensate for canvas downscaling so lettering stays about 13 CSS px on phones.
@@ -1041,7 +1047,9 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     ellipse(5,-13,13,14,'#eec19c');ellipse(3,-22,12,5,'#795545');
     ellipse(13,-13,2,2,'#222');rect(0,1,10,5,'white');ellipse(5,-36,15,3,'#efc84f');
     if(vehicle)vehicleArt(t);
+    if(vehicle===1){rect(18,5,16,6,'#58677b');rect(30,7,13,4,'#a4b1bc');}
     if(armed>0&&vehicle<2){rect(12,7,17,8,'#4b4a58');rect(25,6,13,5,'#797b84');rect(15,14,6,8,'#534253');}
+    if(miniTime>0)miniGunArt(vehicle?19:14,vehicle?-7:8,.82);
     g.restore();
   }
   function drawTunnel(t,time){
@@ -1095,16 +1103,34 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     }
     g.restore();
   }
+  function drawShot(p){
+    if(p.kind!=='rhetoric'){holyProjectile(p.x,p.y,p.kind,p.kind==='cross'?Math.PI/2+p.spin*.15:p.spin,p.rocket?1.05:.72);return;}
+    const fs=clamp(10/(c.clientWidth||W)*W,13,21),label=p.label;
+    g.font='bold '+fs+'px system-ui,sans-serif';const w=g.measureText(label).width+14;
+    const xx=p.x-w,yy=p.y-(p.barrel%2?24:4);
+    g.fillStyle=p.color;g.beginPath();g.roundRect(xx,yy-fs,w,fs+7,5);g.fill();
+    text(label,xx+w/2,yy+1,fs,'#fff','center');
+    poly([[p.x+1,p.y-4],[p.x+13,p.y],[p.x+1,p.y+4]],'#ffe494');
+  }
   function runner(a,x,t){
-    const cx=x+a.w/2,cy=FLOOR-41,step=a.running?Math.sin(t/60)*17:0;
-    g.save();g.lineWidth=6;g.lineCap='round';g.strokeStyle='#303449';
-    g.beginPath();g.moveTo(cx-10,cy+19);g.lineTo(cx-12+step,FLOOR-8);g.moveTo(cx+10,cy+19);g.lineTo(cx+12-step,FLOOR-8);g.stroke();
-    ellipse(cx-12+step,FLOOR-6,11,5,'#e76e48');ellipse(cx+12-step,FLOOR-6,11,5,'#e76e48');
-    ellipse(cx,cy,27,27,'#3d324a');ellipse(cx-9,cy-9,8,10,'#685b79');
-    ellipse(cx-9,cy-5,6,8,'white');ellipse(cx+10,cy-5,6,8,'white');
-    ellipse(cx-10,cy-5,2.5,3,'#222');ellipse(cx+9,cy-5,2.5,3,'#222');
-    ellipse(cx,cy+13,9,10,'#191927');ellipse(cx,cy+17,5,4,'#ee8079');
-    rect(cx-5,cy-34,10,10,'#bd9759');ellipse(cx+2,cy-38,9,9,'#ffc948');ellipse(cx+2,cy-38,4,5,'#fff6a6');
+    const cx=x+a.w/2,cy=FLOOR-51,step=a.running?Math.sin(t/60)*17:0;
+    g.save();g.lineWidth=5;g.lineCap='round';g.strokeStyle='#dbb894';
+    g.beginPath();g.moveTo(cx-9,FLOOR-25);g.lineTo(cx-12+step,FLOOR-8);g.moveTo(cx+9,FLOOR-25);g.lineTo(cx+12-step,FLOOR-8);g.stroke();
+    for(const foot of [cx-12+step,cx+12-step]){
+      ellipse(foot,FLOOR-6,11,5,'#d8b28c');rect(foot-10,FLOOR-4,20,3,'#795339');
+      g.strokeStyle='#8b6041';g.lineWidth=3;g.beginPath();g.moveTo(foot-7,FLOOR-10);g.lineTo(foot+5,FLOOR-3);g.moveTo(foot+6,FLOOR-10);g.lineTo(foot-5,FLOOR-3);g.stroke();
+    }
+    // Flowing white dress and brown sandals; the cartoon bomb face remains unchanged in spirit.
+    poly([[cx-15,cy+12],[cx+15,cy+12],[cx+24,FLOOR-15],[cx-24,FLOOR-15]],'#e8e7e2');
+    poly([[cx-12,cy+13],[cx+12,cy+13],[cx+18,FLOOR-18],[cx-19,FLOOR-18]],'#fffdf8');
+    poly([[cx-15,cy+12],[cx-26,cy+23],[cx-20,cy+29],[cx-10,cy+22]],'#fffdf8');
+    poly([[cx+15,cy+12],[cx+26,cy+23],[cx+20,cy+29],[cx+10,cy+22]],'#fffdf8');
+    g.strokeStyle='#cecac1';g.lineWidth=1.5;g.beginPath();g.moveTo(cx-4,cy+18);g.lineTo(cx-9,FLOOR-18);g.moveTo(cx+5,cy+18);g.lineTo(cx+8,FLOOR-18);g.stroke();
+    ellipse(cx,cy,23,23,'#3d324a');ellipse(cx-8,cy-8,7,9,'#685b79');
+    ellipse(cx-8,cy-5,6,7,'white');ellipse(cx+8,cy-5,6,7,'white');
+    ellipse(cx-9,cy-5,2.5,3,'#222');ellipse(cx+9,cy-5,2.5,3,'#222');
+    ellipse(cx,cy+11,8,9,'#191927');ellipse(cx,cy+14,5,3,'#ee8079');
+    rect(cx-5,cy-30,10,10,'#bd9759');ellipse(cx+2,cy-34,8,8,'#ffc948');ellipse(cx+2,cy-34,4,5,'#fff6a6');
     if(a.running){
       const bx=Math.min(W-144,Math.max(4,cx-68)),by=cy-100;
       g.fillStyle='#fff';g.strokeStyle='#25334b';g.lineWidth=2;g.beginPath();g.roundRect(bx,by,140,35,10);g.fill();g.stroke();
@@ -1200,7 +1226,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       ellipse(p.x,p.y,p.r,p.r,p.kind===1?'#b1dc69':p.kind>=4?'#b785e8':'#f99155');
       ellipse(p.x-3,p.y-3,p.r*.52,p.r*.52,'#fff1bb');
     }
-    for(const p of shots)holyProjectile(p.x,p.y,p.kind,p.kind==='cross'?Math.PI/2:p.spin,p.rocket?1.05:.72);
+    for(const p of shots)drawShot(p);
     for(const p of effects){g.globalAlpha=Math.min(1,p.life*3);ellipse(p.x,p.y,3,3,p.color);}g.globalAlpha=1;
     vicar(t);drawWaterFlights();
     if(bombFx){g.save();g.globalAlpha=bombFx.life*.25;rect(0,TOP,W,FLOOR-TOP,'#fff1b0');g.restore();}
@@ -1208,7 +1234,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     text('INFERNAL SERPENT',480,19,16,'#ffddb0','center');
     rect(265,27,430,13,'#584354');rect(265,27,430*b.hp/b.maxHp,13,'#ed775c');
     text(bossWeapon(level)+' · '+b.hp+'/'+b.maxHp+' HP',480,56,12,'#f6d9bd','center');
-    text('AUTO FIRE',W-16,24,14,'#c6eb9c','right');if(holyWater>0)text('Water '+holyWater,W-16,61,12,'#9ceaff','right');if(vehicle===4)text('Bombs '+bombs+'/3',W-16,48,14,'#fff0b2','right');
+    text('AUTO FIRE',W-16,24,14,'#c6eb9c','right');if(holyWater>0)text('Water '+holyWater,W-16,61,12,'#9ceaff','right');if(miniTime>0)text('MINI GUN '+Math.ceil(miniTime)+'s',16,FLOOR-10,14,'#ffde9a');if(vehicle===4)text('Bombs '+bombs+'/3',W-16,48,14,'#fff0b2','right');
     text('DODGE THE GLOWING LANES · KEEP THE BOSS IN YOUR LINE OF FIRE',450,500,12,'#f4d7b2','center');
     if(noticeTime>0){rect(250,71,440,28,'#3f3040');text(notice,470,90,14,'#fff0ca','center');}
     if(venomTime>0)text('SNAKE BITE · '+Math.ceil(venomTime)+'s',16,FLOOR-10,13,'#e1f3af');
@@ -1235,7 +1261,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       g.globalAlpha=1;
     }
     if(goal-d<W+240)church(goal-d+PX,FLOOR,level);
-    for(const p of shots)holyProjectile(p.x,p.y,p.kind,p.kind==='cross'?Math.PI/2+p.spin*.15:p.spin,p.rocket?1.05:.72);
+    for(const p of shots)drawShot(p);
     for(const b of runnerBlasts){
       const x=b.worldX-d,q=1-b.life/.7,r=25+Math.min(1,q/.46)*105;
       g.save();g.globalAlpha=b.life/.7;ellipse(x,b.y,r,r,'#ff913c');ellipse(x,b.y,r*.72,r*.72,'#ffc64d');ellipse(x,b.y,r*.4,r*.45,'#fff4a3');
@@ -1251,7 +1277,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       holyProjectile(bombFx.x,by,'bible',q*2,1.5);holyProjectile(bombFx.x+30,by-9,'cross',q*2,1.3);
       g.save();g.globalAlpha=Math.max(0,1-q);g.beginPath();g.arc(bombFx.x,by,20+q*180,0,Math.PI*2);g.strokeStyle='#f5ce72';g.lineWidth=6;g.stroke();g.restore();
     }
-    rect(0,0,W,TOP,'#f6f9fc');text('LEVEL '+level,16,24,15);text('Police passes: '+policePasses,118,23,13,'#226843');text('Holy water: '+holyWater,310,19,15,'#175b96');text('♥ '+lives+'/9',16,49,22,lives<=2?'#bf443c':'#344e6b');text(money(cash),118,49,20,'#226843');
+    rect(0,0,W,TOP,'#f6f9fc');text('LEVEL '+level,16,24,15);text('Police passes: '+policePasses,118,23,13,'#226843');text('Holy water: '+holyWater,310,19,15,'#175b96');if(miniTime>0)text('MINI GUN '+Math.ceil(miniTime)+'s',475,19,16,'#993a61','center');text('♥ '+lives+'/9',16,49,22,lives<=2?'#bf443c':'#344e6b');text(money(cash),118,49,20,'#226843');
     text(churchName(level),W-15,23,12,'#203047','right');
     const secs=Math.ceil((goal-d)/currentSpeed());text(secs+'s',W-15,48,21,'#203047','right');
     rect(255,25,489,12,'#d7e2eb');rect(255,25,489*d/goal,12,'#4a9e77');
@@ -1277,7 +1303,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     if (!Audio) return;
     let ac, music, fx, master, noise, enabled = true;
     let step = 0, next = 0, playing = false;
-    const beat = 60 / 136;
+    const beat = 60 / 144;
     const soundBtn = document.createElement('button');
     soundBtn.type = 'button';
     soundBtn.textContent = '🔊 Sound on';
@@ -1385,13 +1411,13 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
         vibrato.connect(o.detune);o.connect(source);o.start(t);o.stop(t+duration+.04);
       }
     }
-    function orchestraVoice(note,t,duration,vol){
+    function orchestraVoice(note,t,duration,vol,output=fx){
       const out=ac.createGain(),filter=ac.createBiquadFilter();
       filter.type='lowpass';filter.frequency.value=1500;filter.Q.value=.65;
       out.gain.setValueAtTime(.0001,t);
       out.gain.exponentialRampToValueAtTime(vol,t+Math.min(.24,duration*.3));
       out.gain.exponentialRampToValueAtTime(.0001,t+duration);
-      filter.connect(out);out.connect(fx);const rev=cathedralReverb();if(rev)out.connect(rev);
+      filter.connect(out);out.connect(output);const rev=cathedralReverb(output);if(rev)out.connect(rev);
       for(const [type,detune] of [['triangle',-4],['sawtooth',5]]){
         const o=ac.createOscillator();o.type=type;o.frequency.value=hz(note);o.detune.value=detune;
         o.connect(filter);o.start(t);o.stop(t+duration+.04);
@@ -1480,7 +1506,8 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       if(kind==='pickup') notes([67,72,76],0.05,'sine',0.17);
       if(kind==='hit') {tone(260,58,0.28,0.25,'sawtooth');hiss(0.09,0.12);}
       if(kind==='shield') {tone(430,180,0.17,0.16,'square');notes([76,79],0.05,'sine',0.10);}
-      if(kind==='fire') tone(820,160,0.075,0.10,'square');
+      if(kind==='fire')tone(680,210,.055,.038,'triangle');
+      if(kind==='miniFire')tone(410,125,.05,.035,'triangle');
       if(kind==='bomb') {tone(105,28,0.5,0.31,'sine');hiss(0.42,0.20,t,fx,280);}
       if(kind==='lightning') {hiss(0.18,0.14);tone(1050,120,0.19,0.16,'sawtooth');}
       if(kind==='buy') notes([60,64,67,72,76],0.07,'triangle',0.22);
@@ -1490,7 +1517,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     }
 
     soundEffect=effect;
-    // "Heavenly House": an original eight-bar 136 BPM hymn/techno-house loop.
+    // "Heavenly House": an original eight-bar 144 BPM hymn/techno dance loop.
     // Four bars of verse, followed by four bars of rhythmically chopped AH choir.
     // C major: C – G – Am – F | F – C – G – C. The last two bars resolve like a hymn.
     const chords=[
@@ -1515,8 +1542,8 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       o.type=isBass?'sawtooth':kind==='organ'?'triangle':'sawtooth';
       o.frequency.value=hz(note);
       filter.type='lowpass';filter.Q.value=isBass?1.4:.7;
-      filter.frequency.setValueAtTime(isBass?1050:kind==='organ'?1900:2750,t);
-      filter.frequency.exponentialRampToValueAtTime(isBass?150:kind==='organ'?900:560,t+duration*.85);
+      filter.frequency.setValueAtTime(isBass?1450:kind==='organ'?2100:3400,t);
+      filter.frequency.exponentialRampToValueAtTime(isBass?235:kind==='organ'?1050:700,t+duration*.85);
       env.gain.setValueAtTime(.0001,t);
       env.gain.exponentialRampToValueAtTime(volume,t+Math.min(.016,duration*.20));
       env.gain.setValueAtTime(volume*(kind==='organ'?.72:.55),t+duration*.48);
@@ -1527,29 +1554,44 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
     function house(t,k){
       const pos=k%16,bar=Math.floor(k/16)%8,isChorus=bar>=4;
       const sub=beat/4;
-      // Four-to-the-floor kick, claps and a bright offbeat open hi-hat.
+      // A firm four-on-the-floor club kick, deep rumble, crisp clap and rolling hats.
       if(pos%4===0){
-        tone(155,42,.22,.66,'sine',t,music);
-        tone(72,42,.105,.16,'triangle',t,music);
-        hiss(.022,.09,t,music,3000);
+        tone(170,45,.24,.85,'sine',t,music);
+        tone(95,45,.17,.27,'triangle',t,music);
+        hiss(.026,.15,t,music,2300);
+        tone(55,43,.30,.21,'sine',t+.045,music);
       }
-      if(pos%4===2)hiss(.115,.22,t,music,6800);
-      if(pos%8===4){hiss(.13,.23,t,music,1700);hiss(.045,.11,t+.014,music,4200);}
-      if(isChorus&&pos%2===1)hiss(.037,.075,t,music,8500);
-      if(pos%4===2||pos===15||isChorus&&pos===7){
-        const n=bass[bar]+(pos===15?12:0);
-        danceSynth(n,t,sub*1.65,.31,'bass');
-        tone(hz(n),hz(n),sub*1.55,.26,'sine',t,music);
+      if(pos%4===2)hiss(.14,.30,t,music,6300);
+      if(pos%8===4){hiss(.14,.30,t,music,1700);hiss(.055,.15,t+.018,music,4200);}
+      if(pos%2===1)hiss(.035,isChorus?.13:.09,t,music,8000);
+      // Rolling, side-stepped bass: leave the downbeat open for the kick.
+      if(pos%4!==0){
+        const n=bass[bar]+(pos===15||pos===7&&isChorus?12:0);
+        danceSynth(n,t,sub*.88,pos%4===2?.36:.22,'bass');
+        tone(hz(n),hz(n),sub*.88,pos%4===2?.26:.14,'sine',t,music);
       }
-      // Warm church-organ chords alternate with short bright dance stabs.
       if(pos===0||pos===8){
         for(const n of chords[bar].slice(0,3)){
           danceSynth(n,t,beat*1.65,.095,'organ');
-          tone(hz(n+12),hz(n+12),beat*1.40,.028,'sine',t,music);
+          tone(hz(n+12),hz(n+12),beat*1.40,.032,'sine',t,music);
         }
       }
+      // Continuous rising/falling synth arpeggio plus offbeat festival stabs.
+      const arp=[0,2,1,3,2,0,3,1],n=chords[bar][arp[pos%8]]+(pos%4===3?12:0);
+      if(pos%2===1||isChorus&&pos%4===2)danceSynth(n+12,t,sub*.88,isChorus?.10:.08,'pluck');
       if(pos===2||pos===6||pos===10||pos===14){
-        for(const n of chords[bar])danceSynth(n,t,sub*1.45,isChorus?.07:.085,'pluck');
+        for(const note of chords[bar])danceSynth(note,t,sub*1.45,isChorus?.09:.085,'pluck');
+      }
+      // Sustained strings underneath, then a richer church choir and strings in the chorus.
+      if(pos===0){
+        for(const note of chords[bar].slice(0,3))orchestraVoice(note,t,beat*3.7,isChorus?.12:.085,music);
+        if(!isChorus){
+          choirVoice(chords[bar][2],t,beat*1.8,.17,1,music);
+          choirVoice(chords[bar][1],t+.02,beat*1.8,.13,-1,music);
+        }else{
+          choirVoice(chords[bar][0]-12,t,beat*3.6,.16,-2,music);
+          choirVoice(chords[bar][2],t+.014,beat*3.6,.18,0,music);
+        }
       }
       if(!isChorus){
         const phrase=verse[bar].find(p=>p[0]===pos);
@@ -1563,8 +1605,8 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
         if(phrase){
           const [_,lead,len]=phrase,duration=sub*len;
           // Strong, shaped AH syllables sing the hook, with real harmonic backing.
-          choirVoice(lead,t,duration,.48,2,music);
-          choirVoice(chords[bar][1],t+.006,duration,.27,-1,music);
+          choirVoice(lead,t,duration,.55,2,music);
+          choirVoice(chords[bar][1],t+.006,duration,.32,-1,music);
           if(pos===0||pos===8||bar===7&&pos===12){
             choirVoice(chords[bar][2],t+.011,duration,.27,0,music);
             choirVoice(chords[bar][0],t+.016,duration,.19,-2,music);
@@ -1579,7 +1621,7 @@ body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} bu
       const shouldPlay=enabled&&mode==='play';
       if(shouldPlay!==playing){
         playing=shouldPlay;
-        music.gain.setTargetAtTime(playing?0.17:0,ac.currentTime,0.04);
+        music.gain.setTargetAtTime(playing?0.22:0,ac.currentTime,0.04);
         next=ac.currentTime+0.04;
       }
       if(!playing)return;
