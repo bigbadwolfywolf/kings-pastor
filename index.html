@@ -1,4 +1,1141 @@
-<div id="flappy-vicar" style="max-width:900px;margin:auto;font-family:system-ui,sans-serif;text-align:center"><h2>Flappy Vicar: The Road to Salvation</h2><canvas width="900" height="450" style="width:100%;height:auto;display:block;border-radius:12px;touch-action:none;background:#bde8ff" tabindex="0" aria-label="Flappy Vicar game. Press space or tap to fly."></canvas><p>SPACE or TAP to fly • Collect angel dust • Reach the church</p><button type="button" style="padding:10px 24px;cursor:pointer">Start / Restart</button></div>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flappy Vicar V16</title><meta name="description" content="The Road to Salvation — a cartoon arcade game."><style>
+body{box-sizing:border-box} button{touch-action:manipulation;min-height:44px} button:disabled{opacity:.5} [data-action="flap"]{background:#397a59;color:white;border:0;border-radius:8px;padding:11px 22px;font:inherit;font-weight:bold}
+@media(max-width:600px){body{padding:5px!important} #flappy-vicar-v10{margin:6px auto!important} #flappy-vicar-v10 h2{font-size:18px;margin-bottom:6px!important} #flappy-vicar-v10 canvas{border-radius:8px!important} #flappy-vicar-v10 button{padding:9px 12px!important;font-size:13px!important} #flappy-vicar-v10 p{font-size:12px!important;line-height:1.35}}
+#flappy-vicar-v10 .game-screen{position:relative;line-height:0}
+#flappy-vicar-v10 [data-action="fire"]{position:absolute;right:10px;bottom:10px;min-width:82px;min-height:56px;max-width:155px;border:2px solid rgba(255,255,255,.85);border-radius:14px;padding:9px 13px;background:rgba(125,52,45,.86);color:white;font:700 16px/1.1 system-ui,sans-serif;box-shadow:0 2px 7px #26334355;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer;overflow:hidden}
+#flappy-vicar-v10 [data-action="fire"] small{display:block;font-size:10px;font-weight:600;margin-top:4px;line-height:1.1}
+#flappy-vicar-v10 [data-action="fire"]:disabled{opacity:.38}
+#flappy-vicar-v10 [data-action="fire"] .hold-meter{position:absolute;bottom:0;left:0;height:4px;width:var(--hold,0%);background:#ffe06b;pointer-events:none}
+@media(max-width:600px){#flappy-vicar-v10 [data-action="fire"]{right:6px;bottom:6px;min-width:78px;min-height:54px;max-width:124px}}
+/* Touch mode: one-tap flight, automatic weapons, and a simple pausable shop. */
+#flappy-vicar-v10 [data-action="shop"]{display:none}
+#flappy-vicar-v10.touch-mode [data-action="flap"]{display:none!important}
+#flappy-vicar-v10.touch-mode [data-action="shop"]{display:inline-block;background:#356960;color:white;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700}
+#flappy-vicar-v10.touch-mode .shop-panel{display:none!important}
+#flappy-vicar-v10.touch-mode.shop-open .shop-panel{display:flex!important}
+#flappy-vicar-v10.touch-mode [data-action="fire"]:disabled{display:none}
+#flappy-vicar-v10.touch-mode .desktop-instructions{display:none}
+#flappy-vicar-v10 .mobile-instructions{display:none}
+#flappy-vicar-v10.touch-mode .mobile-instructions{display:block}
+#flappy-vicar-v10.touch-mode .rules{display:none}
+#flappy-vicar-v10.touch-mode .game-screen{touch-action:none;user-select:none;-webkit-user-select:none}
+#flappy-vicar-v10.touch-mode [data-action="fire"]{min-width:76px;min-height:52px}
+#flappy-vicar-v10.touch-mode .main-controls{gap:6px!important;margin-top:8px!important}
+#flappy-vicar-v10.touch-mode .main-controls button{min-height:44px}
+@media(max-width:900px) and (orientation:landscape){#flappy-vicar-v10.touch-mode h2{display:none}#flappy-vicar-v10.touch-mode .game-screen{max-width:calc(176.5dvh - 116px);margin:auto}#flappy-vicar-v10.touch-mode .mobile-instructions{font-size:11px;margin:4px 0!important}}
+</style></head><body style="margin:0;padding:16px;background:#f0f4f8">
+<div id="flappy-vicar-v10" style="max-width:900px;margin:20px auto;font-family:system-ui,sans-serif;text-align:center;color:#203047">
+  <h2 style="margin:0 0 12px">Flappy Vicar: The Road to Salvation</h2>
+  <div class="game-screen">
+  <canvas width="900" height="510" tabindex="0" aria-label="Flappy Vicar. Space or tap to fly; F or Fire to shoot; hold Fire to drop one jet bomb." style="width:100%;height:auto;display:block;border-radius:14px;touch-action:none;background:#bde8ff"></canvas>
+  <button data-action="fire" type="button" disabled aria-label="Fire weapon"><span data-fire-label>FIRE</span><small data-fire-hint>Locked</small><span class="hold-meter" aria-hidden="true"></span></button>
+  </div>
+  <div class="main-controls" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px">
+    <button data-action="shop" type="button" aria-expanded="false">Shop</button>
+    <button data-action="flap" type="button">FLAP ↑</button>
+    <button data-action="start" type="button" style="background:#203047;color:white;border:0;border-radius:8px;padding:11px 22px;cursor:pointer;font:inherit">Start / restart</button>
+    <button data-action="pause" type="button" style="background:#e5eaf1;color:#203047;border:0;border-radius:8px;padding:11px 22px;cursor:pointer;font:inherit">Pause</button>
+  </div>
+  <div class="shop-panel" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0">
+    <button type="button" data-buy="1" style="padding:9px 12px;border:1px solid #b0c0d0;border-radius:8px;background:#edf4fb;color:#203047;font:inherit;cursor:pointer">Car · £10,000</button>
+    <button type="button" data-buy="2" style="padding:9px 12px;border:1px solid #b0c0d0;border-radius:8px;background:#edf4fb;color:#203047;font:inherit;cursor:pointer">Gun car · £20,000</button>
+    <button type="button" data-buy="3" style="padding:9px 12px;border:1px solid #b0c0d0;border-radius:8px;background:#edf4fb;color:#203047;font:inherit;cursor:pointer">Monster truck · £25,000</button>
+    <button type="button" data-buy="4" style="padding:9px 12px;border:1px solid #b0c0d0;border-radius:8px;background:#edf4fb;color:#203047;font:inherit;cursor:pointer">Private jet · £30,000</button>
+  </div>
+  <p class="rules" style="font-size:13px;margin:4px 0">Collect donations; buy vehicles with 1, 2, 3 or 4. All vehicles fly 20% faster. Car &amp; gun car: 2 protected collisions per level. Monster truck: ram two ground obstacles, then avoid one to recharge. Private jet: unlimited gun + 3 screen-clearing bombs per level.</p>
+  <p class="desktop-instructions" style="font-size:14px;margin:12px 0 6px">SPACE / tap to flap • F / FIRE to shoot • Jet: hold FIRE or F for a bomb • P to pause</p>
+  <p class="mobile-instructions" style="font-size:14px;font-weight:600;margin:8px 0">Tap anywhere to fly · Weapons fire automatically · Shop pauses the game</p>
+  <p class="rules" style="font-size:13px;margin:0">Angel Dust: +1 life • Vulnerable Adult: £4,000 +1 life • Tithings: £5,000 • Vulnerable Adult with Kids: £10,000 +1 life • Political Influence: +1 life &amp; 15 seconds of firepower • Exorcism Power: +1 life &amp; 2 automatic lightning strikes • Bent Evangelical Officer: +1 life &amp; 1 police pass • Secret Escape Tunnel: +1 life (jump in through the first half of the floor) • Whistleblower: −2 lives • Officers / ex members: −1 life • Maximum 9 lives • Screaming bomber: fly above the blast ring!</p>
+</div>
 <script>
-(()=>{const root=document.getElementById('flappy-vicar'),c=root.querySelector('canvas'),g=c.getContext('2d'),W=900,H=450,baseGoal=14400;let level=1,goal=baseGoal;let y,v,d,lives,items,mode,last,shield;function reset(keep=false){goal=baseGoal+Math.min(level-1,5)*1200;y=210;v=0;d=0;if(!keep)lives=3;shield=0;items=[];for(let x=650;x<goal-650;x+=Math.max(250,340-(level-1)*12)+Math.random()*100){let p=Math.floor(Math.random()*3);let h=105+Math.random()*75,w=85+Math.random()*45;items.push({x,y:[0,(420-h)/2,420-h][p],w,h,style:Math.floor(Math.random()*4),type:'station'});if(Math.random()<.55)items.push({x:x+w+55,y:375,w:25,h:32,type:'jar'});}mode='ready';}reset();function flap(){if(mode==='ready')mode='play';if(mode==='play')v=-5.7;else if(mode!=='ready'){if(mode==='won'){level++;reset(true);}else{level=1;reset();}mode='play';v=-5.7;}}c.addEventListener('pointerdown',e=>{e.preventDefault();c.focus();flap()});document.addEventListener('keydown',e=>{if(e.code==='Space'&&(document.activeElement===c||root.contains(document.activeElement))){e.preventDefault();if(!e.repeat)flap();}});root.querySelector('button').onclick=()=>{level=1;reset();c.focus();mode='play';};function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}function text(t,x,y,s=20,color='#17324b',align='left'){g.font=`bold ${s}px system-ui`;g.fillStyle=color;g.textAlign=align;g.fillText(t,x,y)}function ellipse(x,y,rx,ry,color,rot=0){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,rot,0,Math.PI*2);g.fill()}function church(x){rect(x,225,150,195,'#e7d3b4');rect(x+50,130,50,290,'#d5bd9a');g.fillStyle='#76565a';g.beginPath();g.moveTo(x+40,135);g.lineTo(x+75,75);g.lineTo(x+110,135);g.fill();rect(x+72,42,6,40,'#d8a32a');rect(x+60,53,30,6,'#d8a32a');rect(x+60,355,30,65,'#674b39');text('CHURCH',x+75,290,17,'#62483d','center');}function frame(t){let dt=Math.min(2,(t-(last||t))/16.667);last=t;if(mode==='play'){d+=3.2*dt;v+=.25*dt;y+=v*dt;shield=Math.max(0,shield-dt);if(y<25){y=25;v=0;}if(y>397){y=397;v=0;}for(const a of items){let x=a.x-d;if(!a.used&&x<154&&x+a.w>116&&y+23>a.y&&y-23<a.y+a.h){if(a.type==='jar'){lives++;a.used=true;}else if(!shield){lives--;shield=100;a.used=true;if(lives<=0)mode='lost';}}}if(d>=goal&&mode==='play')mode='won';}let sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#8bd1f5');sky.addColorStop(1,'#eaf7ff');rect(0,0,W,H,sky);ellipse(760,75,38,38,'#fff0a2');for(let i=0;i<7;i++){let x=((i*190-d*.25)%1100+1100)%1100-80;ellipse(x,90+(i%3)*50,48,15,'#ffffff');ellipse(x+20,78+(i%3)*50,27,23,'#ffffff');}for(let i=0;i<6;i++){let x=((i*220-d*.12)%1320+1320)%1320-120;ellipse(x,440,180,110,'#a5d6b4');}rect(0,420,W,30,'#76b779');for(const a of items){let x=a.x-d;if(x<-140||x>W||a.used&&a.type==='jar')continue;g.globalAlpha=a.used?.45:1;if(a.type==='station'){rect(x,a.y,a.w,a.h,['#65758b','#a78370','#526b78','#92959e'][a.style]);rect(x,a.y,a.w,10,'#34465d');rect(x+5,a.y+15,a.w-10,25,'#214b82');text('POLICE',x+a.w/2,a.y+33,15,'white','center');for(let j=0;j<3;j++)rect(x+8+j*(a.w-16)/3,a.y+48,(a.w-22)/3,18,'#c4e9ff');rect(x+a.w/2-12,a.y+a.h-35,24,35,'#34465d');}else{ellipse(x+12,a.y+17,22,23,'#fff4a8');rect(x+3,a.y+5,19,25,'#e9bd40');rect(x+1,a.y,23,7,'#926b3e');text('✦',x+12,a.y+24,18,'white','center');}g.globalAlpha=1;}if(goal-d<900)church(goal-d+135);g.save();g.translate(135,y);if(shield&&Math.floor(shield/5)%2)g.globalAlpha=.4;let wing=Math.sin(t/85)*.45;ellipse(-22,0,27,11,'#fff',wing-.5);ellipse(-19,10,22,8,'#edf3fa',wing-.2);ellipse(0,12,14,21,'#252936');rect(-7,29,5,10,'#252936');rect(4,29,5,10,'#252936');ellipse(5,-15,13,14,'#f1c4a0');ellipse(3,-24,12,5,'#7a5746');ellipse(12,-15,2,2,'#222');rect(0,-2,10,5,'white');g.restore();rect(15,12,870,43,'#ffffffdd');text('L'+level+' • Lives: '+lives,28,40,17);text('Church',870,40,16,'#17324b','right');rect(180,27,580,10,'#c9d9e3');rect(180,27,580*Math.min(1,d/goal),10,'#32976c');if(mode!=='play'){rect(0,0,W,H,'#17324b88');let title=mode==='ready'?'FLAPPY VICAR':mode==='won'?'HALLELUJAH!':'OUT OF LIVES';text(title,W/2,205,42,'white','center');text(mode==='won'?'Church reached! Space or tap for next level':mode==='lost'?'Press space or tap to try again':'Press Start or tap to begin',W/2,250,22,'white','center');}requestAnimationFrame(frame);}requestAnimationFrame(frame);})();
+(()=>{
+  'use strict';
+  const root=document.getElementById('flappy-vicar-v10');
+  if(!root || root.dataset.initialized) return;
+  root.dataset.initialized='true';
+  const c=root.querySelector('canvas'), g=c.getContext('2d'), W=900,H=510,FLOOR=480,TOP=64,PX=138;
+  const start=root.querySelector('[data-action="start"]'),fireBtn=root.querySelector('[data-action="fire"]'),pauseBtn=root.querySelector('[data-action="pause"]');
+  const fireLabel=fireBtn.querySelector('[data-fire-label]'),fireHint=fireBtn.querySelector('[data-fire-hint]');
+  const fireHoldThreshold=.7;
+  const shopBtn=root.querySelector('[data-action="shop"]');
+  let touchMode=typeof window.matchMedia==='function'&&window.matchMedia('(pointer: coarse)').matches;
+  let shopOpen=false,shopResume=false;
+  function setTouchMode(on){
+    touchMode=on;root.classList.toggle('touch-mode',on);
+    c.setAttribute('aria-label',on?'Flappy Vicar. Tap to flap. Weapons fire automatically. Tap Fire to drop a jet bomb.':'Flappy Vicar. Space or tap to fly; F or Fire to shoot; hold Fire to drop one jet bomb.');
+  }
+  setTouchMode(touchMode);
+  function closeShop(){
+    if(!shopOpen)return;
+    shopOpen=false;root.classList.remove('shop-open');
+    shopBtn.setAttribute('aria-expanded','false');
+    if(shopResume&&mode==='paused')mode='play';
+    shopResume=false;syncButtons();c.focus();
+  }
+  function toggleShop(){
+    if(!touchMode)return;
+    if(shopOpen){closeShop();return;}
+    shopOpen=true;root.classList.add('shop-open');
+    shopBtn.setAttribute('aria-expanded','true');
+    shopResume=mode==='play';
+    if(shopResume){mode='paused';endFire();}
+    syncButtons();
+  }
+  let fireHoldTime=0,fireBombUsed=false,firePointer=null;
+  function beginFire(){
+    if(mode!=='play'||!canFire()||heldFire)return;
+    heldFire=true;fireHoldTime=0;fireBombUsed=false;shoot();
+  }
+  function endFire(){heldFire=false;fireHoldTime=0;fireBombUsed=false;firePointer=null;}
+  function fireTick(dt){
+    if(touchMode){
+      if(mode==='play'&&canFire())shoot();
+      return;
+    }
+    if(!heldFire||mode!=='play'||!canFire()){if(heldFire)endFire();return;}
+    fireHoldTime+=dt;
+    if(vehicle===4&&bombs>0&&!fireBombUsed&&fireHoldTime>=fireHoldThreshold){
+      fireBombUsed=true;dropBomb();
+    }
+    shoot();
+  }
+
+  const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  let level=1,lives=3,y=245,v=0,d=0,goal=14400,items=[],shots=[],effects=[],mode='ready',shield=0,armed=0,cooldown=0,last=0,notice='',noticeTime=0,heldFire=false;
+  let exorcism=0,boltCooldown=0,bolts=[];
+  let tunnels=[],activeTunnel=null;
+  let cash=0,vehicle=0,ramStreak=0,carArmor=0;
+  let bombs=0,bombFx=null,policePasses=0,runnerBlasts=[],shotIndex=0,soundEffect=()=>{};
+  const prices=[0,10000,20000,25000,30000],vehicleNames=['On foot','Car','Gun car','Monster truck','Private jet'];
+  const buyBtns=[1,2,3,4].map(n=>root.querySelector('[data-buy="'+n+'"]'));
+  const money=n=>'£'+n.toLocaleString('en-GB');
+  const canFire=()=>armed>0||vehicle>=2;
+  const halfWidth=()=> (vehicle===4?55:vehicle===3?45:vehicle?36:18)*scale();
+  const topExtent=()=>39*scale(), bottomExtent=()=> (vehicle===4?26:vehicle===3?38:vehicle?34:33)*scale();
+  const scale=()=>.70+lives*.10;
+  const speed=192;
+  const currentSpeed=()=>speed*(vehicle?1.2:1);
+  function message(t){notice=t;noticeTime=1.7;}
+  let blessingTime=0;
+  function reset(keep=false){
+    shopOpen=false;shopResume=false;root.classList.remove('shop-open');shopBtn.setAttribute('aria-expanded','false');
+    blessingTime=0;
+    if(!keep){lives=3;exorcism=0;cash=0;vehicle=0;policePasses=0;}
+    ramStreak=0;carArmor=vehicle===1||vehicle===2?2:0;
+    bombs=vehicle===4?3:0;bombFx=null;runnerBlasts=[];shotIndex=0;
+    boltCooldown=0;bolts=[];tunnels=[];activeTunnel=null;
+    y=245;v=0;d=0;shield=0;armed=0;cooldown=0;noticeTime=0;endFire();shots=[];effects=[];items=[];
+    goal=speed*(75+Math.min(level-1,8)*7);
+    let count=0;
+    for(let x=650;x<goal-800;){
+      const h=rnd(100,170),w=rnd(90,132),lane=Math.floor(rnd(0,3));
+      items.push({type:'station',x,y:[TOP,(TOP+FLOOR-h)/2,FLOOR-h][lane],w,h,style:Math.floor(rnd(0,4))});
+      let cursor=x+w+70;
+      // Extra obstacles occupy their own horizontal slots.
+      count++;
+      if(count%3===0){
+        items.push({type:'car',x:cursor,y:FLOOR-54,w:112,h:54});cursor+=182;
+      }
+      if(count%5===0){
+        const wy=[TOP+25,215,FLOOR-130][Math.floor(rnd(0,3))];
+        items.push({type:'whistle',x:cursor,y:wy,w:62,h:82});cursor+=150;
+      }
+      if(count%4===0){
+        const py=[TOP+20,215,FLOOR-82][Math.floor(rnd(0,3))];
+        items.push({type:'officer',x:cursor,y:py,w:62,h:82});cursor+=150;
+      }
+      if(count%6===0){
+        const py=[TOP+20,215,FLOOR-82][Math.floor(rnd(0,3))];
+        items.push({type:'exmember',x:cursor,y:py,w:62,h:82});cursor+=150;
+      }
+      if(count%4===1){
+        items.push({type:'bomber',x:cursor+130,y:FLOOR-75,w:62,h:75,running:false,runTime:0});cursor+=310;
+      }
+      // A mix of lower-flight collectibles, with predictable opportunities for all three types.
+      if(count%2===0){
+        const type=count%6===0?'political':count%4===0?'adults':'dust';
+        const friendly=type==='adults';
+        items.push({type,x:cursor,y:friendly?FLOOR-91:type==='political'?FLOOR-89:FLOOR-58,w:friendly?62:50,h:friendly?82:48});cursor+=friendly?118:95;
+      }
+      if(count%8===3){
+        items.push({type:'exorcism',x:cursor,y:FLOOR-84,w:50,h:48});cursor+=112;
+      }
+      if(count%4===1){
+        items.push({type:'tithings',x:cursor,y:FLOOR-60,w:52,h:48});cursor+=106;
+      }
+      if(count%7===3){
+        items.push({type:'family',x:cursor,y:FLOOR-100,w:92,h:88});cursor+=155;
+      }
+      if(count%6===2){
+        items.push({type:'bentOfficer',x:cursor,y:FLOOR-99,w:68,h:86});cursor+=145;
+      }
+      // Reserve a clear, optional bonus tunnel with room to line up at its entrance.
+      if(count%7===4 && cursor+1000<goal-400){
+        const tunnel={x:cursor+150,w:520,roof:151,height:175,drop:138,entered:false};
+        tunnels.push(tunnel);
+        cursor=tunnel.x+tunnel.w+125;
+      }
+      x=cursor+rnd(70,130)-Math.min(35,(level-1)*5);
+    }
+    items=items.filter(a=>a.x+a.w<goal-400);
+    mode='ready';syncButtons();
+  }
+  function syncButtons(){
+    fireBtn.disabled=touchMode?!(mode==='play'&&vehicle===4&&bombs>0):!(mode==='play'&&canFire());
+    const label=touchMode?'FIRE 💣':vehicle===3?'BAZOOKA':'FIRE';
+    const hint=touchMode?'Tap: '+bombs+'/3 bombs':vehicle===4?(bombs>0?'Hold: 💣 '+bombs+'/3':'Bombs empty'):canFire()?'Hold to shoot':'Locked';
+    if(fireLabel.textContent!==label)fireLabel.textContent=label;
+    if(fireHint.textContent!==hint)fireHint.textContent=hint;
+    const meter=!touchMode&&vehicle===4&&bombs>0&&heldFire&&!fireBombUsed?Math.min(100,fireHoldTime/fireHoldThreshold*100):0;
+    fireBtn.style.setProperty('--hold',meter+'%');
+    fireBtn.setAttribute('aria-label',touchMode?'Drop one bomb; '+bombs+' left':vehicle===4?'Fire gun; hold for one bomb. '+bombs+' bombs left':'Fire weapon; hold to shoot');
+    buyBtns.forEach((btn,i)=>{
+      const n=i+1;
+      btn.disabled=vehicle>=n||cash<prices[n]||!['play','paused','won'].includes(mode);
+      btn.style.opacity=btn.disabled?.55:1;
+      btn.textContent=vehicle===n?vehicleNames[n]+' · Owned':vehicle>n?vehicleNames[n]+' · Upgraded':vehicleNames[n]+' · '+money(prices[n]);
+    });
+    const shopText=shopOpen?'Close shop':'Shop · '+money(cash);
+    if(shopBtn.textContent!==shopText)shopBtn.textContent=shopText;
+    pauseBtn.textContent=mode==='paused'?'Resume':'Pause';
+  }
+  function flap(){
+    if(shopOpen){closeShop();return;}
+    if(mode==='blessing')return;
+    if(mode==='paused'){mode='play';syncButtons();return;}
+    if(mode==='won'){level++;reset(true);}
+    if(mode==='lost'){level=1;reset();}
+    if(mode==='ready')mode='play';
+    if(mode==='play')v=-340;
+  }
+  function purchase(n){
+    if(!['play','paused','won'].includes(mode)||n<=vehicle||n>4||cash<prices[n])return false;
+    cash-=prices[n];vehicle=n;ramStreak=0;carArmor=n===1||n===2?2:0;cooldown=0;
+    bombs=n===4?3:0;bombFx=null;
+    message(vehicleNames[n]+' purchased!');syncButtons();return true;
+  }
+  function shoot(){
+    if(mode!=='play'||!canFire()||cooldown>0)return;
+    const mounted=vehicle>=2,rocket=vehicle===3;
+    cooldown=rocket?.65:mounted?.15:.19;
+    shots.push({x:PX+(mounted?52:26)*scale(),y:y+(rocket?-3:mounted?7:8)*scale(),rocket,kind:shotIndex++%2?'cross':'bible',spin:0});
+    if(vehicle===2)shots.push({x:PX+49*scale(),y:y+16*scale(),rocket:false,kind:shotIndex++%2?'cross':'bible',spin:0});
+  }
+  function dropBomb(){
+    if(mode!=='play'||vehicle!==4||bombs<=0)return false;
+    bombs--;
+    let cleared=0;
+    // Only objects intersecting the visible playfield disappear. Collectibles and optional tunnels are safe.
+    for(const a of items){
+      const x=a.x-d;
+      if(a.destroyed||isPickup(a)||x>=W||x+a.w<=0||a.y+a.h<=TOP||a.y>=H)continue;
+      a.used=true;a.destroyed=true;cleared++;
+      burst(x+a.w/2,a.y+a.h/2,'#ffd36b');
+    }
+    runnerBlasts=[];
+    bombFx={life:.65,x:PX,y:Math.min(FLOOR-10,y+20)};
+    message('Screen cleared! '+cleared+' obstacles · '+bombs+'/3 bombs left');
+    syncButtons();return true;
+  }
+  function pause(){if(shopOpen){closeShop();return;}if(mode==='play')mode='paused';else if(mode==='paused')mode='play';endFire();syncButtons();}
+  shopBtn.addEventListener('click',toggleShop);
+  root.querySelector('[data-action="flap"]').addEventListener('pointerdown',e=>{e.preventDefault();c.focus();flap();});
+  start.addEventListener('click',()=>{level=1;reset();c.focus();flap();});
+  pauseBtn.addEventListener('click',()=>{pause();c.focus();});
+  fireBtn.addEventListener('pointerdown',e=>{
+    e.preventDefault();e.stopPropagation();
+    if(e.pointerType==='touch'&&!touchMode){setTouchMode(true);syncButtons();}
+    if(fireBtn.disabled)return;
+    if(touchMode){dropBomb();c.focus();return;}
+    if(firePointer!==null)return;
+    firePointer=e.pointerId;
+    try{fireBtn.setPointerCapture(e.pointerId);}catch(_){}
+    beginFire();
+  });
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])fireBtn.addEventListener(event,e=>{
+    if(firePointer!==e.pointerId)return;
+    endFire();c.focus();
+  });
+  fireBtn.addEventListener('click',e=>{if(e.detail===0&&!heldFire){if(touchMode)dropBomb();else shoot();}});
+  fireBtn.addEventListener('contextmenu',e=>e.preventDefault());
+  buyBtns.forEach((btn,i)=>btn.addEventListener('click',()=>{if(purchase(i+1)&&shopOpen)closeShop();c.focus();}));
+  c.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType==='touch'&&!touchMode){setTouchMode(true);syncButtons();}c.focus();flap();});
+  document.addEventListener('keydown',e=>{
+    if(!root.contains(document.activeElement))return;
+    if(e.code==='Space' && document.activeElement===c){e.preventDefault();if(!e.repeat)flap();}
+    if(e.code==='KeyF'){e.preventDefault();if(!e.repeat){if(touchMode&&vehicle===4)dropBomb();else beginFire();}}
+    if(['Digit1','Digit2','Digit3','Digit4'].includes(e.code)&&!e.repeat){e.preventDefault();purchase(Number(e.code.slice(-1)));}
+    if(e.code==='KeyP'&&!e.repeat){e.preventDefault();pause();}
+  });
+  document.addEventListener('keyup',e=>{if(e.code==='KeyF')endFire();});
+  window.addEventListener('blur',()=>{endFire();if(mode==='play')pause();});
+  function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h);}
+  function ellipse(x,y,rx,ry,color,rot=0){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,rot,0,Math.PI*2);g.fill();}
+  function text(t,x,y,size=18,color='#203047',align='left'){g.font='bold '+size+'px system-ui,sans-serif';g.fillStyle=color;g.textAlign=align;g.fillText(t,x,y);}
+  function poly(points,color){g.fillStyle=color;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();}
+  function burst(x,y,color){for(let i=0;i<14;i++)effects.push({x,y,vx:rnd(-100,100),vy:rnd(-100,100),life:rnd(.3,.7),color});}
+  function isPolice(a){return a.type==='station'||a.type==='car';}
+  function isPickup(a){return ['dust','adults','political','exorcism','tithings','family','bentOfficer'].includes(a.type);}
+  function floorObstacle(a){return !isPickup(a)&&a.y+a.h>=FLOOR-50;}
+  function isPerson(a){return ['whistle','officer','exmember'].includes(a.type);}
+  function strike(){
+    if(exorcism<=0||boltCooldown>0)return;
+    let target=items.filter(a=>isPerson(a)&&!a.used&&a.x-d>=PX-halfWidth()&&a.x-d<=PX+520)
+      .sort((a,b)=>a.x-b.x)[0];
+    if(!target)return;
+    target.used=true;target.destroyed=true;exorcism--;boltCooldown=.35;
+    bolts.push({x:target.x+target.w/2,y:target.y+target.h/2,life:.35});
+    burst(target.x-d+target.w/2,target.y+target.h/2,'#fff06a');
+    message('Exorcism strike! '+exorcism+' remaining');
+  }
+  function hit(a){
+    const s=scale(),x=a.x-d;
+    return x<PX+halfWidth() && x+a.w>PX-halfWidth() && y+bottomExtent()>a.y && y-topExtent()<a.y+a.h;
+  }
+  // World-space sloped tunnel with a solid floor and ceiling while inside.
+  function tunnelBounds(t,worldX){
+    const progress=clamp((worldX-t.x)/t.w,0,1);
+    const roof=t.roof+t.drop*progress;
+    return {roof,floor:roof+t.height};
+  }
+  function tunnelPhysics(previousX,previousY){
+    const worldX=d+PX;
+    if(activeTunnel && worldX>=activeTunnel.x+activeTunnel.w){
+      activeTunnel=null;v=Math.max(0,v);message('Secret tunnel cleared!');
+    }
+    if(!activeTunnel){
+      // Enter at the mouth, or jump upward through the one-way floor in its first half.
+      const t=tunnels.find(t=>{
+        if(t.entered||worldX<t.x||worldX>=t.x+t.w)return false;
+        const atMouth=previousX<t.x && y>=t.roof+2 && y<=t.roof+t.height+4;
+        if(atMouth)return true;
+        if(worldX>t.x+t.w*.5||v>=0)return false;
+        const previousFloor=tunnelBounds(t,previousX).floor;
+        const floor=tunnelBounds(t,worldX).floor;
+        return previousY+bottomExtent()>=previousFloor-4 && y-topExtent()<=floor+3 && y<=floor+topExtent()+3;
+      });
+      if(t){
+        t.entered=true;activeTunnel=t;
+        lives=Math.min(9,lives+1);
+        message('Secret Escape Tunnel! '+lives+'/9 lives');
+        burst(PX,y,'#ffe17a');
+      }
+    }
+    if(!activeTunnel)return;
+    const right=tunnelBounds(activeTunnel,worldX+(vehicle?halfWidth():0));
+    const left=tunnelBounds(activeTunnel,worldX-(vehicle?halfWidth():0));
+    // Account for vehicle width on the slope as well as the halo and wheels.
+    const top=right.roof+topExtent(),bottom=left.floor-bottomExtent();
+    if(y<top){y=top;v=Math.max(0,v);}
+    if(y>bottom){y=bottom;v=Math.min(0,v);}
+  }
+  function explodeRunner(a){
+    if(a.destroyed)return;
+    a.used=true;a.destroyed=true;
+    const x=a.x-d+a.w/2,cy=FLOOR-45;
+    runnerBlasts.push({worldX:a.x+a.w/2,y:cy,life:.7,hit:false});
+    for(let i=0;i<4;i++)burst(x,cy,['#ff7e2e','#ffd646','#fff1a1','#5f6674'][i]);
+    soundEffect('runnerBoom');
+  }
+  function update(dt){
+    if(mode==='blessing'){
+      const before=blessingTime;
+      blessingTime=Math.min(BLESS_END,blessingTime+dt);
+      if(before<BLESS_TOUCH&&blessingTime>=BLESS_TOUCH)message('Church upgraded!');
+      if(blessingTime>=BLESS_END){mode='won';syncButtons();}
+      return;
+    }
+    if(mode!=='play')return;
+    const previousX=d+PX,previousY=y;
+    d=Math.min(goal,d+currentSpeed()*dt);v=Math.min(460,v+850*dt);y+=v*dt;
+    const s=scale(),lo=TOP+topExtent(),hi=FLOOR-bottomExtent();
+    if(y<lo){y=lo;v=0;}if(y>hi){y=hi;v=0;}
+    tunnelPhysics(previousX,previousY);
+    shield=Math.max(0,shield-dt);armed=Math.max(0,armed-dt);cooldown=Math.max(0,cooldown-dt);noticeTime=Math.max(0,noticeTime-dt);
+    fireTick(dt);
+    boltCooldown=Math.max(0,boltCooldown-dt);
+    strike();
+    for(const a of items){
+      if(a.type!=='bomber'||a.used)continue;
+      const x=a.x-d;
+      if(x<W-100&&x>PX&&!a.running){a.running=true;soundEffect('scream',Math.max(.45,(x-PX-148)/(currentSpeed()+75)-.07));}
+      if(a.running){
+        a.runTime+=dt;a.x-=75*dt;
+        if(a.x-d<PX+148)explodeRunner(a);
+      }
+    }
+    for(const b of runnerBlasts){
+      b.life-=dt;
+      const radius=25+Math.min(1,(.7-b.life)/.32)*105;
+      const dx=b.worldX-d-PX,dy=b.y-y;
+      if(!b.hit&&shield<=0&&Math.hypot(dx,dy)<radius+halfWidth()){
+        b.hit=true;shield=1.15;
+        if((vehicle===1||vehicle===2)&&carArmor>0){carArmor--;message('Car armour absorbed bomber blast!');}
+        else{lives=Math.max(0,lives-1);message('Bomber blast! −1 life');if(!lives){mode='lost';endFire();}}
+      }
+    }
+    runnerBlasts=runnerBlasts.filter(b=>b.life>0);
+    for(const p of shots){
+      p.spin+=dt*8;
+      const old=p.x;p.x+=(p.rocket?540:690)*dt;
+      for(const a of items){
+        if(a.used||(!isPolice(a)&&a.type!=='bomber'))continue;
+        const x=a.x-d;
+        if(p.y+(p.rocket?12:0)>=a.y&&p.y-(p.rocket?12:0)<=a.y+a.h&&p.x>=x&&old<=x+a.w){
+          if(a.type==='bomber')explodeRunner(a);else{a.used=true;a.destroyed=true;burst(x+a.w/2,a.y+a.h/2,'#efb950');}p.dead=true;break;
+        }
+      }
+    }
+    shots=shots.filter(p=>!p.dead&&p.x<W+30);
+    for(const a of items){
+      if(a.used||!hit(a))continue;
+      if(a.type==='bomber'){explodeRunner(a);continue;}
+      if(isPickup(a)){
+        a.used=true;
+        if(a.type!=='tithings')lives=Math.min(9,lives+1);
+        if(a.type==='adults'||a.type==='family'||a.type==='tithings'){
+          const donation=a.type==='adults'?4000:a.type==='family'?10000:5000;
+          cash+=donation;message('Donation +'+money(donation)+(a.type==='tithings'?'':' · +1 life (max 9)'));
+        }
+        else if(a.type==='political'){armed=15;message('Political Influence: firepower unlocked!');}
+        else if(a.type==='exorcism'){exorcism+=2;message('Exorcism Power! '+exorcism+' lightning strikes');}
+        else if(a.type==='bentOfficer'){policePasses++;message('Bent Evangelical Officer! +1 life & police pass');}
+        else message((a.type==='dust'?'Angel Dust':'Vulnerable Adults')+' collected · '+lives+'/9 lives');
+        burst(a.x-d+a.w/2,a.y+a.h/2,'#f9d66a');
+      }else if(vehicle===3 && floorObstacle(a) && ramStreak<2 && !activeTunnel && y+bottomExtent()>=FLOOR-15){
+        a.used=true;a.destroyed=true;a.rammed=true;ramStreak++;
+        burst(a.x-d+a.w/2,a.y+a.h/2,'#efb950');message('Monster truck smash! '+(2-ramStreak)+' rams left');
+      }else if(shield<=0 && policePasses>0 && (isPolice(a)||a.type==='officer')){
+        a.used=true;a.collided=true;policePasses--;
+        burst(PX,y,'#92d6a8');message('Police pass used! '+policePasses+' left');
+      }else if(shield<=0 && (vehicle===1||vehicle===2) && carArmor>0){
+        a.used=true;a.collided=true;carArmor--;
+        burst(PX,y,'#89c9f2');
+        message('Car armour absorbed collision! '+carArmor+'/2 left');
+      }else if(shield<=0){
+        a.used=true;a.collided=true;const loss=a.type==='whistle'?2:1;
+        lives=Math.max(0,lives-loss);shield=1.15;
+        message(a.type==='whistle'?'Whistleblower! −2 lives':'Collision! −1 life');burst(PX,y,'#f28670');
+        if(!lives){mode='lost';endFire();break;}
+      }
+    }
+    // Clear one ground obstacle without ramming or colliding to restore both charges.
+    for(const a of items){
+      if(a.passed||!floorObstacle(a)||a.x-d+a.w>=PX-halfWidth())continue;
+      a.passed=true;
+      if(vehicle===3&&!a.rammed&&!a.collided&&ramStreak>0){ramStreak=0;message('Monster truck rams recharged!');}
+    }
+    if(bombFx){bombFx.life-=dt;if(bombFx.life<=0)bombFx=null;}
+    strike();
+    for(const b of bolts)b.life-=dt;bolts=bolts.filter(b=>b.life>0);
+    for(const p of effects){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=170*dt;p.life-=dt;}
+    effects=effects.filter(p=>p.life>0);
+    if(d>=goal&&mode==='play'){mode='blessing';blessingTime=0;endFire();}
+    syncButtons();
+  }
+  const churchNames=['Wooden Shed','Village Church','Town Church','City Cathedral','Megachurch'];
+  const churchStage=n=>Math.min(4,Math.max(0,n-1));
+  const churchName=n=>n<=5?churchNames[churchStage(n)]:'Megachurch Campus '+(n-5);
+  const churchWidth=[112,170,230,310,406],churchHeight=[102,174,219,279,308];
+  function churchScale(n){return n>5?1+Math.min(.12,(n-5)*.02):1;}
+  function churchTop(n,base){return base-churchHeight[churchStage(n)]*churchScale(n);}
+  function cross(x,y,size,color='#edbf46'){
+    rect(x-size*.085,y,size*.17,size,color);
+    rect(x-size*.35,y+size*.28,size*.7,size*.15,color);
+  }
+  function archWindow(x,y,w,h,color='#80b1c8'){
+    rect(x,y+w*.5,w,h-w*.5,color);ellipse(x+w/2,y+w*.5,w/2,w/2,color);
+    rect(x+w*.46,y+5,w*.08,h-5,'#f0d7a9');
+    rect(x,y+h*.55,w,3,'#f0d7a9');
+  }
+  function churchDoor(cx,y,w,h,color='#6b4637'){
+    rect(cx-w/2,y+w/2,w,h-w/2,color);ellipse(cx,y+w/2,w/2,w/2,color);
+    rect(cx-1,y+8,2,h-8,'#a68361');ellipse(cx+7,y+h*.73,2,2,'#e0b344');
+  }
+  function church(cx,base=FLOOR,n=level,zoom=1){
+    const st=churchStage(n);
+    g.save();g.translate(cx,base);g.scale(churchScale(n)*zoom,churchScale(n)*zoom);
+    // Different original buildings, increasing in width and height.
+    if(st===0){
+      rect(-52,-65,104,65,'#aa7548');
+      for(let xx=-50;xx<52;xx+=13)rect(xx,-64,2,64,'#8e603c');
+      poly([[-61,-65],[0,-89],[61,-65]],'#5d544c');
+      cross(0,-102,16);
+      rect(-16,-44,32,44,'#694d36');rect(13,-22,3,3,'#edc478');
+      rect(-43,-48,20,20,'#b9d6c9');
+      text('CHURCH',0,-51,9,'#fff4dd','center');
+    }else if(st===1){
+      rect(-80,-90,160,90,'#d9c0a0');
+      poly([[-90,-90],[0,-139],[90,-90]],'#72565c');
+      rect(-21,-120,42,120,'#c3a987');
+      poly([[-28,-120],[0,-155],[28,-120]],'#66515a');cross(0,-174,20);
+      archWindow(-65,-70,24,41);archWindow(41,-70,24,41);
+      churchDoor(0,-51,31,51);
+      text('VILLAGE CHURCH',0,-79,10,'#6a4e3b','center');
+    }else if(st===2){
+      rect(-111,-112,222,112,'#d3bb9c');
+      poly([[-119,-112],[0,-162],[119,-112]],'#526573');
+      rect(-30,-160,60,160,'#b6a08b');
+      for(const xx of [-109,-55,53,107])rect(xx,-110,4,110,'#b49e86');
+      poly([[-38,-160],[0,-196],[38,-160]],'#4c5e6c');cross(0,-219,23);
+      for(const xx of [-94,-64,45,76])archWindow(xx,-91,21,51,'#739db9');
+      ellipse(0,-134,12,12,'#f5e4bb');rect(-1,-142,2,9,'#5d514b');
+      churchDoor(0,-62,38,62);text('TOWN CHURCH',0,-82,11,'#604f42','center');
+    }else if(st===3){
+      rect(-144,-145,288,145,'#c6b6a6');
+      poly([[-158,-145],[0,-217],[158,-145]],'#5e6874');
+      for(const xx of [-115,115]){
+        rect(xx-26,-205,52,205,'#a99c92');
+        poly([[xx-32,-205],[xx,-259],[xx+32,-205]],'#5b6879');cross(xx,-279,23);
+        archWindow(xx-10,-185,20,56,'#8a9cc5');
+        archWindow(xx-10,-102,20,50,'#829ac2');
+      }
+      rect(-47,-167,94,167,'#dbc9ae');
+      ellipse(0,-129,27,27,'#6f8cad');ellipse(0,-129,19,19,'#c49bba');
+      for(let k=0;k<8;k++){const a=k*Math.PI/4;ellipse(Math.cos(a)*14,-129+Math.sin(a)*14,5,5,'#f2cc77');}
+      churchDoor(0,-76,49,76);archWindow(-78,-104,25,62);archWindow(53,-104,25,62);
+      text('CITY CATHEDRAL',0,-86,12,'#59483e','center');
+    }else{
+      rect(-194,-146,388,146,'#e7ded0');
+      rect(-194,-145,388,15,'#8c806e');
+      for(const xx of [-184,-139,-94,74,119,164])archWindow(xx,-121,30,81,'#7699bd');
+      rect(-69,-193,138,193,'#c5bdad');
+      poly([[-79,-193],[0,-235],[79,-193]],'#536779');
+      rect(-29,-251,58,66,'#b9af9f');
+      poly([[-35,-251],[0,-286],[35,-251]],'#556778');cross(0,-308,24);
+      rect(-52,-119,104,119,'#e9e1d3');
+      for(const xx of [-45,-13,19])rect(xx,-108,26,62,'#83a8c3');
+      churchDoor(0,-42,60,42,'#435c70');
+      rect(-135,-44,270,9,'#b5a995');
+      rect(-148,-21,296,21,'#d7cbbb');rect(-159,-8,318,8,'#b8a996');
+      text('MEGACHURCH',0,-140,15,'#3e5362','center');
+      if(n>5){
+        for(const side of [-1,1]){
+          const x=side*190;rect(x-19,-78,38,78,'#b5c6c9');
+          rect(x-15,-66,30,44,'#7597b6');rect(x-24,-83,48,8,'#5d7183');
+        }
+      }
+    }
+    g.restore();
+  }
+  function blessingHand(cx,tip){
+    // Stylised giant hand: the index finger points down, three curled fingers and thumb.
+    const p=tip-90;
+    if(p>70)rect(cx-26,63,52,p-63,'#edbb96');
+    g.save();g.translate(cx,p);
+    g.fillStyle='#f3c9a8';g.strokeStyle='#b57958';g.lineWidth=2.5;
+    g.beginPath();g.moveTo(-26,-12);
+    g.quadraticCurveTo(-48,0,-44,28);
+    g.quadraticCurveTo(-48,48,-27,48);
+    g.quadraticCurveTo(-19,48,-19,35);
+    g.lineTo(-11,35);g.lineTo(-11,81);
+    g.quadraticCurveTo(-11,90,0,90);
+    g.quadraticCurveTo(11,90,11,81);
+    g.lineTo(11,42);
+    g.quadraticCurveTo(24,50,28,36);
+    g.quadraticCurveTo(40,41,43,28);
+    g.quadraticCurveTo(54,28,49,10);
+    g.quadraticCurveTo(42,-12,26,-12);
+    g.closePath();g.fill();g.stroke();
+    g.strokeStyle='#ce9678';g.lineWidth=2;
+    g.beginPath();g.moveTo(12,4);g.lineTo(12,35);g.moveTo(28,7);g.lineTo(28,28);g.moveTo(41,9);g.lineTo(41,21);g.stroke();
+    ellipse(0,79,6,8,'#f9ddc5');
+    g.restore();
+  }
+  const BLESS_TOUCH=1.35,BLESS_END=5.1;
+  function drawBlessing(t){
+    const elapsed=blessingTime,changed=elapsed>=BLESS_TOUCH;
+    const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#639bcc');sky.addColorStop(1,'#f9e9c4');
+    rect(0,0,W,H,sky);
+    ellipse(750,105,40,40,'#fff0af');
+    for(let k=0;k<6;k++){ellipse(80+k*160,475,130,76,k%2?'#9eb99f':'#b3c7a4');}
+    rect(0,456,W,54,'#77956a');
+    const cx=450,base=456,oldTop=churchTop(level,base);
+    const touchX=cx+(churchStage(level)===3?115*churchScale(level):0);
+    const n=changed?level+1:level;
+    const age=Math.max(0,elapsed-BLESS_TOUCH);
+    const growth=changed?Math.min(1,age/.65):1;
+    const zoom=changed?.84+.16*(1-Math.pow(1-growth,3)):1;
+    church(cx,base,n,zoom);
+    // Finger descends to the old roof and then lifts as the building grows.
+    if(elapsed<2.7){
+      let tip;
+      if(!changed){const f=clamp(elapsed/BLESS_TOUCH,0,1);tip=70+(oldTop-70)*(f*f*(3-2*f));}
+      else{const f=clamp(age/1.1,0,1);tip=oldTop+(55-oldTop)*(1-Math.pow(1-f,2));}
+      blessingHand(touchX,tip);
+    }
+    // Cloud sits in front of the arm.
+    for(const q of [[-65,69,42,21],[-29,55,43,30],[13,51,48,34],[53,65,42,26],[79,76,31,17]]){
+      ellipse(touchX+q[0],q[1],q[2],q[3],'#fffaf0');
+    }
+    if(changed&&age<1.2){
+      const fade=1-age/1.2;
+      g.save();g.globalAlpha=fade*.58;
+      for(let k=0;k<18;k++){
+        const a=k*Math.PI/9,rr=26+age*180;
+        const xx=touchX+Math.cos(a)*rr,yy=oldTop+Math.sin(a)*rr*.65;
+        text('✦',xx,yy,17+(k%3)*5,'#ffe55d','center');
+      }
+      g.strokeStyle='#fff1a4';g.lineWidth=7;g.beginPath();g.arc(touchX,oldTop,24+age*180,0,Math.PI*2);g.stroke();g.restore();
+    }
+    rect(0,0,W,34,'#f6f9f0');
+    text('LEVEL '+level+' COMPLETE',W/2,24,19,'#30465a','center');
+    rect(16,105,231,57,'#fefbf1');text(changed?'CHURCH UPGRADED!':'DIVINE INTERVENTION',30,127,14,'#916326');
+    text(churchName(n),30,150,17,'#30465a');
+    rect(0,470,W,40,'#2f4353');
+    text(mode==='won'?'HALLELUJAH!  •  Press SPACE or tap for level '+(level+1):'A blessing from above…',W/2,495,20,'#fff7da','center');
+  }
+  function station(a,x){
+    const {y,w,h}=a;
+    rect(x,y,w,h,['#667c94','#a47e6e','#587786','#9297aa'][a.style]);rect(x,y,w,9,'#334459');
+    rect(x+5,y+13,w-10,26,'#254e83');text('POLICE',x+w/2,y+31,15,'white','center');
+    for(let j=0;j<3;j++)rect(x+8+j*(w-16)/3,y+47,(w-22)/3,19,'#bfe4ef');
+    rect(x+w/2-12,y+h-28,24,28,'#34465d');
+    rect(x+3,y+h-3,w-6,3,'#263c55');
+  }
+  function car(a,x,t){
+    const yy=a.y;
+    rect(x+4,yy+19,104,24,'#f4f5f1');
+    poly([[x+17,yy+19],[x+32,yy+4],[x+74,yy+4],[x+91,yy+19]],'#f4f5f1');
+    poly([[x+35,yy+7],[x+69,yy+7],[x+82,yy+19],[x+25,yy+19]],'#6991ac');
+    rect(x+49,yy,19,5,Math.sin(t/110)>0?'#4d8cff':'#fd7070');
+    rect(x+7,yy+25,99,7,'#2f62a2');text('POLICE',x+56,yy+40,12,'#203047','center');
+    for(const dx of [23,88]){ellipse(x+dx,yy+44,10,10,'#263343');ellipse(x+dx,yy+44,4,4,'#b0b8c5');}
+  }
+  function whistle(a,x){
+    const yy=a.y;
+    ellipse(x+31,yy+15,12,13,'#edc4a4');
+    poly([[x+13,yy+29],[x+49,yy+29],[x+54,yy+70],[x+8,yy+70]],'#cc664e');
+    rect(x+44,yy+34,13,9,'#f4d288');poly([[x+55,yy+32],[x+64,yy+29],[x+64,yy+48],[x+55,yy+44]],'#f4d288');
+    rect(x+12,yy+69,14,12,'#394050');rect(x+35,yy+69,14,12,'#394050');
+    text('WHISTLEBLOWER',x+31,yy-7,12,'#9b3829','center');
+  }
+  function person(a,x){
+    const yy=a.y, officer=a.type==='officer';
+    // Cartoon person silhouette with a distinct uniform or casual outfit.
+    ellipse(x+31,yy+16,12,13,'#edc4a4');
+    if(officer){
+      ellipse(x+31,yy+9,15,12,'#263b58');
+      rect(x+15,yy+12,32,5,'#17283f');
+      rect(x+28,yy+4,6,7,'#e6cb75');
+    }else{
+      ellipse(x+30,yy+8,12,6,'#704c3c');
+    }
+    poly([[x+13,yy+29],[x+49,yy+29],[x+54,yy+66],[x+8,yy+66]],officer?'#263b58':'#805e9e');
+    rect(x+12,yy+65,14,17,'#344052');rect(x+35,yy+65,14,17,'#344052');
+    if(officer){rect(x+29,yy+32,6,8,'#edce68');rect(x+11,yy+53,40,5,'#141e2c');}
+    else {rect(x+36,yy+38,16,22,'#eee9dd');text('EX',x+44,yy+52,10,'#564060','center');}
+    text(officer?'POLICE OFFICER':'EX MEMBER',x+31,yy-7,12,officer?'#263b58':'#64447d','center');
+  }
+  function drawBolt(b){
+    const x=b.x-d,yy=b.y;
+    g.save();g.globalAlpha=Math.min(1,b.life*5);
+    const pts=[[PX+20,y],[PX+20+(x-PX-20)*.25,y+(yy-y)*.25-16],[PX+20+(x-PX-20)*.5,y+(yy-y)*.5+16],[PX+20+(x-PX-20)*.76,y+(yy-y)*.76-15],[x,yy]];
+    g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));
+    g.strokeStyle='#f5c832';g.lineWidth=9;g.lineJoin='round';g.stroke();g.strokeStyle='#fffbd1';g.lineWidth=3;g.stroke();
+    ellipse(x,yy,15,15,'#fff3a2');g.restore();
+  }
+  function donorFigure(cx,yy,size=1,child=false){
+    g.save();g.translate(cx,yy);g.scale(size,size);
+    ellipse(0,9,11,3,'#e9ba35');ellipse(0,24,11,12,'#edc4a4');
+    ellipse(-1,17,10,5,'#6b4b3c');
+    poly([[-13,36],[13,36],[18,67],[-18,67]],child?'#779fc3':'#418b70');
+    rect(-10,67,7,12,'#34465a');rect(4,67,7,12,'#34465a');
+    ellipse(-4,24,1.2,1.2,'#35434b');ellipse(4,24,1.2,1.2,'#35434b');
+    g.strokeStyle='#835649';g.lineWidth=1.4;g.beginPath();g.arc(0,26,4,.2,Math.PI-.2);g.stroke();
+    if(!child){rect(2,41,17,20,'#574051');rect(4,43,13,16,'#855b68');rect(9,46,3,10,'#f4dd90');rect(6,49,9,2,'#f4dd90');}
+    g.restore();
+  }
+  function friendlyPickup(a,x,t){
+    const cx=x+a.w/2;
+    ellipse(cx,a.y+a.h/2,a.w/2+6,a.h/2,'#e6f4be');
+    if(a.type==='family'){
+      donorFigure(cx,a.y+1,.97);
+      donorFigure(cx-30,a.y+25,.72,true);donorFigure(cx+30,a.y+25,.72,true);
+    }else donorFigure(cx,a.y+1,1);
+    text(a.type==='family'?'VULNERABLE ADULT WITH KIDS':'VULNERABLE ADULT',cx,a.y-19,11,'#226843','center');
+    text(a.type==='family'?'+£10,000  ♥':'+£4,000  ♥',cx,a.y-5,12,'#226843','center');
+  }
+  function bentOfficerArt(a,x){
+    const cx=x+a.w/2,yy=a.y;
+    ellipse(cx,yy+44,39,44,'#e6f4be');
+    ellipse(cx,yy+5,14,3,'#e9ba35');ellipse(cx,yy+24,12,13,'#edc4a4');
+    ellipse(cx,yy+15,15,11,'#263b58');rect(cx-16,yy+18,32,5,'#17283f');
+    rect(cx-3,yy+10,6,7,'#e6cb75');
+    poly([[cx-18,yy+38],[cx+18,yy+38],[cx+22,yy+67],[cx-22,yy+67]],'#263b58');
+    rect(cx-11,yy+67,9,15,'#344052');rect(cx+3,yy+67,9,15,'#344052');
+    rect(cx-20,yy+59,40,5,'#141e2c');rect(cx-9,yy+43,6,8,'#e6cb75');
+    // Gold crucifix held visibly in the officer's hand.
+    rect(cx+15,yy+35,5,29,'#dbad34');rect(cx+8,yy+43,19,5,'#dbad34');
+    ellipse(cx+16,yy+63,5,5,'#edc4a4');
+    text('BENT EVANGELICAL OFFICER',cx,yy-19,11,'#226843','center');
+    text('+1 LIFE · POLICE PASS',cx,yy-5,12,'#226843','center');
+  }
+  function pickup(a,x,t){
+    if(a.type==='bentOfficer'){bentOfficerArt(a,x);return;}
+    if(a.type==='adults'||a.type==='family'){friendlyPickup(a,x,t);return;}
+
+    const cx=x+a.w/2,cy=a.y+24;
+    ellipse(cx,cy,26+Math.sin(t/160)*2,25,'#fff1b6');
+    if(a.type==='dust'){
+      rect(cx-12,cy-15,24,31,'#e4b342');rect(cx-14,cy-20,28,8,'#8f6844');text('✦',cx,cy+9,23,'white','center');
+    }else if(a.type==='tithings'){
+      ellipse(cx,cy+6,21,18,'#a77936');ellipse(cx,cy-8,18,6,'#755025');
+      for(let i=0;i<4;i++)ellipse(cx-10+i*7,cy-10+(i%2)*3,6,4,'#f5d266');
+      text('£',cx,cy+14,22,'#fff1be','center');
+    }else if(a.type==='exorcism'){
+      poly([[cx+3,cy-24],[cx-15,cy+2],[cx-2,cy+2],[cx-9,cy+24],[cx+18,cy-7],[cx+5,cy-7]],'#f3bd24');
+      g.strokeStyle='#d68b15';g.lineWidth=2;g.stroke();
+    }else{
+      rect(cx-18,cy-15,36,29,'#328970');text('★',cx,cy+9,25,'#fff','center');
+    }
+    text(a.type==='dust'?'ANGEL DUST':a.type==='tithings'?'TITHINGS +£5,000':a.type==='exorcism'?'EXORCISM POWER':'POLITICAL INFLUENCE',cx,a.y-5,11,a.type==='adults'?'#6a4290':'#305b48','center');
+  }
+  function jetArt(t){
+    // Original cartoon private jet, with the vicar visible above its cabin.
+    poly([[-49,5],[-60,-18],[-48,-18],[-31,6]],'#d7e3eb');
+    poly([[-52,8],[37,5],[56,12],[43,19],[-40,19],[-52,15]],'#f8f9fc');
+    poly([[-14,15],[-34,26],[-14,26],[8,15]],'#9fb4c8');
+    rect(-42,16,79,3,'#d9ad4e');rect(34,10,10,3,'#527996');
+    for(let i=0;i<3;i++)ellipse(-26+i*8,11,3,3,'#5c839b');
+    ellipse(-32,19,14,5,'#7b99ad');
+    rect(43,7,12,4,'#42546a');
+    ellipse(-58,17,5+Math.sin(t/75)*2,3,'#f7b24e');
+  }
+  function vehicleArt(t){
+    if(vehicle===4){jetArt(t);return;}
+    const monster=vehicle===3,armedCar=vehicle===2;
+    const width=monster?86:72, left=-width/2;
+    if(monster){
+      rect(left+4,9,width-8,17,'#5c6551');rect(left+5,24,width-10,5,'#292f32');
+      rect(left+9,4,width-18,10,'#a8a16b');
+    }else{
+      poly([[left,13],[left+9,5],[left+width-12,5],[left+width,14],[left+width,25],[left,25]],armedCar?'#485973':'#b74f3e');
+      rect(left+3,16,width-6,3,'#d8c9af');
+    }
+    for(const xx of [left+12,left+width-12]){
+      const radius=monster?12:8,cy=monster?26:24;
+      ellipse(xx,cy,radius,radius,'#25303b');ellipse(xx,cy,radius*.48,radius*.48,'#aeb8bb');
+      const a=t/65;rect(xx-1,cy-4,2,8,'#646d74');
+      g.beginPath();g.moveTo(xx+Math.cos(a)*radius*.7,cy+Math.sin(a)*radius*.7);g.lineTo(xx-Math.cos(a)*radius*.7,cy-Math.sin(a)*radius*.7);g.strokeStyle='#78828a';g.lineWidth=1;g.stroke();
+    }
+    if(monster){rect(13,-4,38,8,'#56634e');rect(48,-6,7,12,'#272d36');rect(8,3,17,5,'#9da188');}
+    if(!monster&&carArmor>0){for(let i=0;i<carArmor;i++)rect(left+8+i*9,19,6,4,'#bdeaff');}
+    if(armedCar){rect(20,3,29,5,'#263745');rect(19,12,29,5,'#263745');}
+  }
+  function vicar(t){
+    g.save();g.translate(PX,y);g.scale(scale(),scale());
+    if(shield>0&&Math.floor(shield*12)%2)g.globalAlpha=.48;
+    const wing=Math.sin(t/82)*.55;
+    ellipse(-20,0,28,13,'#fff',wing-.5);ellipse(-21,8,24,10,'#eaf2f8',wing-.2);
+    ellipse(0,10,14,19,'#232835');if(!vehicle){rect(-8,24,6,9,'#232835');rect(4,24,6,9,'#232835');}
+    ellipse(5,-13,13,14,'#eec19c');ellipse(3,-22,12,5,'#795545');
+    ellipse(13,-13,2,2,'#222');rect(0,1,10,5,'white');ellipse(5,-36,15,3,'#efc84f');
+    if(vehicle)vehicleArt(t);
+    if(armed>0&&vehicle<2){rect(12,7,17,8,'#4b4a58');rect(25,6,13,5,'#797b84');rect(15,14,6,8,'#534253');}
+    g.restore();
+  }
+  function drawTunnel(t,time){
+    const x=t.x-d,end=x+t.w,r=t.roof,b=r+t.height,drop=t.drop;
+    if(end<0||x>W)return;
+    g.save();
+    // The open passage is shaded; two thick stone platforms slope toward ground level.
+    poly([[x,r],[end,r+drop],[end,b+drop],[x,b]],'#d7c8a9');
+    poly([[x,r-20],[end,r+drop-20],[end,r+drop],[x,r]],'#6d645d');
+    poly([[x,b],[end,b+drop],[end,b+drop+16],[x,b+16]],'#75675a');
+    // Stone highlights, joints and a gold edge on the floor.
+    for(let i=0;i<t.w;i+=46){
+      const xx=x+i,rr=r+drop*i/t.w,bb=b+drop*i/t.w;
+      rect(xx,rr-19,2,18,'#a09484');
+      rect(xx,bb+2,2,12,'#aa9884');
+    }
+    g.beginPath();g.moveTo(x,b);g.lineTo(end,b+drop);g.strokeStyle='#ead29c';g.lineWidth=3;g.stroke();
+    g.beginPath();g.moveTo(x,r);g.lineTo(end,r+drop);g.strokeStyle='#c4b49c';g.lineWidth=2;g.stroke();
+    for(let i=65;i<t.w-15;i+=120){
+      const xx=x+i,rr=r+drop*i/t.w;
+      rect(xx-3,rr+24,6,19,'#695549');
+      ellipse(xx,rr+22,13,14,'#f3dda0');
+      ellipse(xx,rr+22,5+Math.sin(time/140+i)*1.2,8,'#f5a83e');
+      text('›',xx+38,rr+t.height/2+10,31,'#a18c69','center');
+    }
+    // Teal markings show the portion of the floor that can be entered from below.
+    const mid=x+t.w/2;
+    g.beginPath();g.moveTo(x,b+4);g.lineTo(mid,b+drop/2+4);g.strokeStyle='#76cfab';g.lineWidth=5;g.stroke();
+    for(const k of [.13,.31,.46]){
+      const xx=x+t.w*k,bb=b+drop*k;
+      text('↑',xx,bb+41,25,'#226843','center');
+    }
+    text('JUMP UP TO ENTER',x+t.w*.25,b+drop*.25+58,13,'#226843','center');
+    // Clearly label the mouth, with a one-time bonus badge.
+    rect(x-13,r-48,218,27,'#3d4a42');
+    text('SECRET ESCAPE TUNNEL',x+96,r-30,13,'#fff4cc','center');
+    rect(x+12,r+10,61,24,t.entered?'#71816c':'#527a4e');
+    text(t.entered?'USED':'+1 LIFE',x+42,r+27,13,'#fff','center');
+    text('➜',x+13,r+t.height/2+13,30,'#846b43','center');
+    g.restore();
+  }
+  function holyProjectile(x,y,kind,angle,size=1){
+    g.save();g.translate(x,y);g.rotate(angle);g.scale(size,size);
+    if(kind==='cross'){
+      rect(-4,-19,8,38,'#6d4823');rect(-15,-11,30,8,'#6d4823');
+      rect(-3,-19,6,35,'#ffcf45');rect(-14,-10,28,6,'#ffe587');
+    }else{
+      rect(-12,-16,25,32,'#492c25');rect(-9,-14,20,28,'#f7ebce');rect(-12,-17,23,28,'#7e3c32');
+      rect(-12,-17,4,30,'#432522');rect(-2,-12,3,15,'#ffd86c');rect(-6,-8,11,3,'#ffd86c');
+      text('BIBLE',-1,9,5,'#ffe9ae','center');
+    }
+    g.restore();
+  }
+  function runner(a,x,t){
+    const cx=x+a.w/2,cy=FLOOR-41,step=a.running?Math.sin(t/60)*17:0;
+    g.save();g.lineWidth=6;g.lineCap='round';g.strokeStyle='#303449';
+    g.beginPath();g.moveTo(cx-10,cy+19);g.lineTo(cx-12+step,FLOOR-8);g.moveTo(cx+10,cy+19);g.lineTo(cx+12-step,FLOOR-8);g.stroke();
+    ellipse(cx-12+step,FLOOR-6,11,5,'#e76e48');ellipse(cx+12-step,FLOOR-6,11,5,'#e76e48');
+    ellipse(cx,cy,27,27,'#3d324a');ellipse(cx-9,cy-9,8,10,'#685b79');
+    ellipse(cx-9,cy-5,6,8,'white');ellipse(cx+10,cy-5,6,8,'white');
+    ellipse(cx-10,cy-5,2.5,3,'#222');ellipse(cx+9,cy-5,2.5,3,'#222');
+    ellipse(cx,cy+13,9,10,'#191927');ellipse(cx,cy+17,5,4,'#ee8079');
+    rect(cx-5,cy-34,10,10,'#bd9759');ellipse(cx+2,cy-38,9,9,'#ffc948');ellipse(cx+2,cy-38,4,5,'#fff6a6');
+    if(a.running){
+      const bx=Math.min(W-144,Math.max(4,cx-68)),by=cy-100;
+      g.fillStyle='#fff';g.strokeStyle='#25334b';g.lineWidth=2;g.beginPath();g.roundRect(bx,by,140,35,10);g.fill();g.stroke();
+      poly([[cx-9,by+34],[cx+3,by+48],[cx+12,by+34]],'#fff');
+      text('AHHHHHHLAA!',bx+70,by+23,14,'#b33139','center');
+    }
+    g.restore();
+  }
+  function draw(t){
+    if(mode==='blessing'||mode==='won'){drawBlessing(t);return;}
+    const sky=g.createLinearGradient(0,0,0,FLOOR);sky.addColorStop(0,'#77bde6');sky.addColorStop(1,'#edf7ff');rect(0,0,W,H,sky);
+    ellipse(770,110,39,39,'#fff0ad');
+    for(let i=0;i<7;i++){const x=((i*190-d*.21)%1100+1100)%1100-85;ellipse(x,115+(i%3)*58,48,15,'#fff');ellipse(x+20,102+(i%3)*58,27,22,'#fff');}
+    for(let i=0;i<7;i++){const x=((i*220-d*.12)%1540+1540)%1540-120;ellipse(x,488,180,100,'#a2cbb5');}
+    rect(0,FLOOR,W,H-FLOOR,'#6e9d71');rect(0,FLOOR,W,4,'#54825a');
+    for(const tunnel of tunnels)drawTunnel(tunnel,t);
+    for(const a of items){
+      const x=a.x-d;
+      if(x+a.w<-100||x>W+100||a.destroyed||(a.used&&isPickup(a)))continue;
+      g.globalAlpha=a.used?.35:1;
+      if(a.type==='station')station(a,x);else if(a.type==='car')car(a,x,t);else if(a.type==='whistle')whistle(a,x);else if(isPerson(a))person(a,x);else if(a.type==='bomber')runner(a,x,t);else pickup(a,x,t);
+      g.globalAlpha=1;
+    }
+    if(goal-d<W+240)church(goal-d+PX,FLOOR,level);
+    for(const p of shots)holyProjectile(p.x,p.y,p.kind,p.kind==='cross'?Math.PI/2+p.spin*.15:p.spin,p.rocket?1.05:.72);
+    for(const b of runnerBlasts){
+      const x=b.worldX-d,q=1-b.life/.7,r=25+Math.min(1,q/.46)*105;
+      g.save();g.globalAlpha=b.life/.7;ellipse(x,b.y,r,r,'#ff913c');ellipse(x,b.y,r*.72,r*.72,'#ffc64d');ellipse(x,b.y,r*.4,r*.45,'#fff4a3');
+      g.strokeStyle='#e75924';g.lineWidth=5;g.beginPath();g.arc(x,b.y,r,0,Math.PI*2);g.stroke();g.restore();
+      text('BOOM!',x,b.y-r*.5,23,'#812e29','center');
+    }
+    for(const p of effects){g.globalAlpha=Math.min(1,p.life*3);ellipse(p.x,p.y,3,3,p.color);}g.globalAlpha=1;
+    vicar(t);for(const b of bolts)drawBolt(b);
+    if(bombFx){
+      const q=1-bombFx.life/.65;
+      g.save();g.globalAlpha=Math.max(0,bombFx.life/.65)*.18;rect(0,TOP,W,H-TOP,'#fff3a0');g.restore();
+      const by=Math.min(FLOOR-12,bombFx.y+q*130);
+      holyProjectile(bombFx.x,by,'bible',q*2,1.5);holyProjectile(bombFx.x+30,by-9,'cross',q*2,1.3);
+      g.save();g.globalAlpha=Math.max(0,1-q);g.beginPath();g.arc(bombFx.x,by,20+q*180,0,Math.PI*2);g.strokeStyle='#f5ce72';g.lineWidth=6;g.stroke();g.restore();
+    }
+    rect(0,0,W,TOP,'#f6f9fc');text('LEVEL '+level,16,24,15);text('Police passes: '+policePasses,118,23,13,'#226843');text('♥ '+lives+'/9',16,49,22,lives<=2?'#bf443c':'#344e6b');text(money(cash),118,49,20,'#226843');
+    text(churchName(level),W-15,23,12,'#203047','right');
+    const secs=Math.ceil((goal-d)/currentSpeed());text(secs+'s',W-15,48,21,'#203047','right');
+    rect(255,25,489,12,'#d7e2eb');rect(255,25,489*d/goal,12,'#4a9e77');
+    text((vehicle?vehicleNames[vehicle]+(vehicle===4?' · Bombs '+bombs+'/3':vehicle===3?' · Rams '+(2-ramStreak)+'/2':' · Armour '+carArmor+'/2')+' · 120%'+'  •  ':armed>0?'FIREPOWER '+Math.ceil(armed)+'s  •  ':'')+'⚡ '+exorcism+'  •  '+Math.floor(d/goal*100)+'%',503,52,13,'#98652b','center');
+    if(activeTunnel){rect(16,74,204,24,'#536d50');text('INSIDE SECRET TUNNEL',118,91,12,'#fff','center');}
+    if(noticeTime>0){rect(250,71,440,31,'#fff');text(notice,470,91,14,'#203047','center');}
+    if(mode!=='play'){
+      rect(0,0,W,H,'rgba(20,38,59,.67)');
+      const title=mode==='ready'?'FLAPPY VICAR':mode==='won'?'HALLELUJAH!':mode==='lost'?'OUT OF LIVES':'PAUSED';
+      text(title,W/2,211,44,'white','center');
+      text(mode==='ready'?(touchMode?'Tap anywhere to begin':'Press SPACE or tap to begin'):mode==='won'?'Church reached! SPACE or tap for the next level':mode==='lost'?'SPACE or tap to try again':'Press P or tap to resume',W/2,256,20,'white','center');
+      if(mode==='ready')text(touchMode?'Tap to flap · automatic weapons':'75+ seconds on foot · vehicles 20% faster · 9 lives max',W/2,290,16,'#e2edf8','center');
+    }
+  }
+  function frame(t){
+    const dt=Math.min(.05,Math.max(0,(t-(last||t))/1000));last=t;
+    update(dt);draw(t);requestAnimationFrame(frame);
+  }
+  // --- FLAPPY VICAR AUDIO PACK ---
+  (() => {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    let ac, music, fx, master, noise, enabled = true;
+    let step = 0, next = 0, playing = false;
+    const beat = 60 / 124;
+    const soundBtn = document.createElement('button');
+    soundBtn.type = 'button';
+    soundBtn.textContent = '🔊 Sound on';
+    soundBtn.style.cssText = 'background:#356960;color:white;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;font:inherit;touch-action:manipulation';
+    soundBtn.setAttribute('aria-pressed','true');
+    start.parentElement.appendChild(soundBtn);
+
+    function unlock() {
+      try {
+        if (!ac) {
+          ac = new Audio();
+          master = ac.createGain();
+          music = ac.createGain();
+          fx = ac.createGain();
+          master.gain.value = 0.7;
+          music.gain.value = 0;
+          fx.gain.value = 0.45;
+          master.connect(ac.destination);
+          music.connect(master);
+          fx.connect(master);
+          noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+          const samples = noise.getChannelData(0);
+          for (let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
+        }
+        if (ac.state === 'suspended') ac.resume().catch(()=>{});
+      } catch (_) {}
+    }
+    root.addEventListener('pointerdown', unlock, true);
+    root.addEventListener('click', unlock, true);
+    root.addEventListener('keydown', unlock, true);
+    soundBtn.addEventListener('click', () => {
+      unlock();
+      enabled = !enabled;
+      soundBtn.textContent = enabled?'🔊 Sound on':'🔇 Sound off';
+      soundBtn.setAttribute('aria-pressed',String(enabled));
+      if (master) master.gain.setTargetAtTime(enabled?0.7:0,ac.currentTime,0.02);
+      if (enabled) { playing=false; next=0; }
+      c.focus();
+    });
+
+    function tone(freq,end,duration,vol,type='sine',time,output) {
+      if (!ac || !enabled || ac.state!=='running') return;
+      const t = time ?? ac.currentTime, o=ac.createOscillator(), a=ac.createGain();
+      o.type=type; o.frequency.setValueAtTime(freq,t);
+      if(end!==freq) o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+duration);
+      a.gain.setValueAtTime(0.0001,t);
+      a.gain.exponentialRampToValueAtTime(vol,t+0.009);
+      a.gain.exponentialRampToValueAtTime(0.0001,t+duration);
+      o.connect(a); a.connect(output||fx);
+      o.start(t); o.stop(t+duration+0.015);
+    }
+    function hiss(duration,vol,time,output,cutoff=4500) {
+      if (!ac || !enabled || ac.state!=='running') return;
+      const t=time??ac.currentTime, n=ac.createBufferSource(), f=ac.createBiquadFilter(), a=ac.createGain();
+      n.buffer=noise; f.type='highpass'; f.frequency.value=cutoff;
+      a.gain.setValueAtTime(vol,t);
+      a.gain.exponentialRampToValueAtTime(0.0001,t+duration);
+      n.connect(f); f.connect(a); a.connect(output||fx);
+      n.start(t);n.stop(t+duration+0.01);
+    }
+    const hz=n=>440*2**((n-69)/12);
+    function notes(list,spacing=0.075,type='triangle',vol=0.16) {
+      if (!ac || !enabled) return;
+      const t=ac.currentTime;
+      list.forEach((n,i)=>tone(hz(n),hz(n),0.19,vol,type,t+i*spacing));
+    }
+    // Original angelic choir/orchestral sting, with vowel formants and a cathedral reverb.
+    let cathedralWet=null;
+    function cathedralReverb(){
+      if(cathedralWet)return cathedralWet;
+      try{
+        const reverb=ac.createConvolver(),wet=ac.createGain();
+        const length=Math.floor(ac.sampleRate*1.65),ir=ac.createBuffer(2,length,ac.sampleRate);
+        for(let ch=0;ch<2;ch++){
+          const a=ir.getChannelData(ch);
+          for(let i=0;i<length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/length,3.2);
+        }
+        reverb.buffer=ir;wet.gain.value=.24;reverb.connect(wet);wet.connect(fx);cathedralWet=reverb;
+      }catch(_){cathedralWet=null;}
+      return cathedralWet;
+    }
+    function choirVoice(note,t,duration,volume,position=0){
+      const env=ac.createGain(),source=ac.createGain();
+      source.gain.value=.52;
+      env.gain.setValueAtTime(.0001,t);
+      env.gain.exponentialRampToValueAtTime(volume,t+Math.min(.17,duration*.28));
+      env.gain.setValueAtTime(volume*.80,t+duration*.70);
+      env.gain.exponentialRampToValueAtTime(.0001,t+duration);
+      // The three resonances imitate an open "AH" vowel rather than a plain synth beep.
+      const vowel=[[780,3.2,1.0],[1180,4.5,.72],[2590,6,.18]];
+      for(const [frequency,Q,weight] of vowel){
+        const f=ac.createBiquadFilter(),gain=ac.createGain();
+        f.type='bandpass';f.frequency.value=frequency+position*32;f.Q.value=Q;gain.gain.value=weight;
+        source.connect(f);f.connect(gain);gain.connect(env);
+      }
+      env.connect(fx);const rev=cathedralReverb();if(rev)env.connect(rev);
+      const lfo=ac.createOscillator(),vibrato=ac.createGain();
+      lfo.frequency.value=5.1+position*.19;vibrato.gain.value=9;
+      lfo.connect(vibrato);lfo.start(t);lfo.stop(t+duration+.04);
+      for(const detune of [-7,7]){
+        const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=hz(note);o.detune.value=detune+position*1.7;
+        vibrato.connect(o.detune);o.connect(source);o.start(t);o.stop(t+duration+.04);
+      }
+    }
+    function orchestraVoice(note,t,duration,vol){
+      const out=ac.createGain(),filter=ac.createBiquadFilter();
+      filter.type='lowpass';filter.frequency.value=1500;filter.Q.value=.65;
+      out.gain.setValueAtTime(.0001,t);
+      out.gain.exponentialRampToValueAtTime(vol,t+Math.min(.24,duration*.3));
+      out.gain.exponentialRampToValueAtTime(.0001,t+duration);
+      filter.connect(out);out.connect(fx);const rev=cathedralReverb();if(rev)out.connect(rev);
+      for(const [type,detune] of [['triangle',-4],['sawtooth',5]]){
+        const o=ac.createOscillator();o.type=type;o.frequency.value=hz(note);o.detune.value=detune;
+        o.connect(filter);o.start(t);o.stop(t+duration+.04);
+      }
+    }
+    function heavenlyChoir(){
+      if(!ac||!enabled||ac.state!=='running')return;
+      const t=ac.currentTime+.018;
+      // Two short "ah" syllables, then a long rising, resolving AAAAH.
+      const phrases=[
+        {at:0,dur:.43,notes:[55,59,62,67,71],volume:.16},
+        {at:.49,dur:.43,notes:[57,60,64,69,72],volume:.18},
+        {at:.98,dur:2.30,notes:[55,60,64,67,72,76],volume:.20}
+      ];
+      for(const p of phrases){
+        p.notes.forEach((n,i)=>choirVoice(n,t+p.at+i*.012,p.dur,p.volume,i-2));
+        // String/brass-like orchestral harmonies double the choral chord quietly.
+        p.notes.slice(0,4).forEach(n=>orchestraVoice(n-12,t+p.at,p.dur,.05));
+      }
+      // Celesta-like twinkles and a warm low orchestral pedal on the final chord.
+      [72,76,79,84].forEach((n,i)=>{
+        tone(hz(n),hz(n),.76,.11,'sine',t+.98+i*.12,fx);
+        tone(hz(n)*2,hz(n)*2,.39,.037,'sine',t+.98+i*.12,fx);
+      });
+      orchestraVoice(36,t+.98,2.30,.12);
+      hiss(.65,.035,t+.98,fx,5500);
+    }
+
+    // Original cartoon voice: a sustained open AH, brief L articulation, and final AA.
+    // Pitch glides and vocal formants make this a voiced yell rather than a series of beeps.
+    let runnerVoice=null;
+    function runnerScream(duration=1.5){
+      const t=ac.currentTime, dur=clamp(duration,.45,2.1);
+      const source=ac.createGain(), env=ac.createGain();
+      source.gain.value=.68;
+      env.gain.setValueAtTime(.0001,t);
+      env.gain.exponentialRampToValueAtTime(.44,t+.045);
+      env.gain.linearRampToValueAtTime(.35,t+dur*.72);
+      env.gain.linearRampToValueAtTime(.075,t+dur*.79);
+      env.gain.linearRampToValueAtTime(.46,t+dur*.84);
+      env.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      env.connect(fx);
+      runnerVoice=env;
+      for(const [ah,l,quality,weight] of [[820,360,3.8,1],[1350,1680,4.8,.85],[2700,2590,6,.29]]){
+        const f=ac.createBiquadFilter(), gain=ac.createGain();
+        f.type='bandpass'; f.Q.value=quality; gain.gain.value=weight;
+        f.frequency.setValueAtTime(ah,t);
+        f.frequency.linearRampToValueAtTime(ah*1.04,t+dur*.70);
+        f.frequency.linearRampToValueAtTime(l,t+dur*.79);
+        f.frequency.linearRampToValueAtTime(ah,t+dur*.84);
+        source.connect(f); f.connect(gain); gain.connect(env);
+      }
+      const wobble=ac.createOscillator(), wobbleGain=ac.createGain();
+      wobble.frequency.value=7.5; wobbleGain.gain.value=36;
+      wobble.connect(wobbleGain);
+      wobble.start(t); wobble.stop(t+dur+.03);
+      for(const detune of [-11,11]){
+        const voice=ac.createOscillator(); voice.type='sawtooth'; voice.detune.value=detune;
+        voice.frequency.setValueAtTime(255,t);
+        voice.frequency.exponentialRampToValueAtTime(415,t+dur*.14);
+        voice.frequency.exponentialRampToValueAtTime(335,t+dur*.48);
+        voice.frequency.exponentialRampToValueAtTime(475,t+dur*.73);
+        voice.frequency.exponentialRampToValueAtTime(275,t+dur*.81);
+        voice.frequency.exponentialRampToValueAtTime(395,t+dur*.87);
+        voice.frequency.exponentialRampToValueAtTime(235,t+dur);
+        wobbleGain.connect(voice.detune); voice.connect(source);
+        voice.start(t); voice.stop(t+dur+.03);
+      }
+      hiss(Math.min(dur,.95),.055,t,fx,1900);
+    }
+    function effect(kind, duration) {
+      if (!ac || !enabled || ac.state!=='running') return;
+      const t=ac.currentTime;
+      if(kind==='scream')runnerScream(duration);
+      if(kind==='runnerBoom'){if(runnerVoice){runnerVoice.gain.cancelScheduledValues(t);runnerVoice.gain.setTargetAtTime(.0001,t,.012);runnerVoice=null;}tone(135,35,.38,.22,'sine');hiss(.35,.17,t,fx,650);}
+      if(kind==='flap') tone(230,590,0.115,0.075,'sine');
+      if(kind==='coin') notes([72,79,84],0.06,'triangle',0.20);
+      if(kind==='pickup') notes([67,72,76],0.05,'sine',0.17);
+      if(kind==='hit') {tone(260,58,0.28,0.25,'sawtooth');hiss(0.09,0.12);}
+      if(kind==='shield') {tone(430,180,0.17,0.16,'square');notes([76,79],0.05,'sine',0.10);}
+      if(kind==='fire') tone(820,160,0.075,0.10,'square');
+      if(kind==='bomb') {tone(105,28,0.5,0.31,'sine');hiss(0.42,0.20,t,fx,280);}
+      if(kind==='lightning') {hiss(0.18,0.14);tone(1050,120,0.19,0.16,'sawtooth');}
+      if(kind==='buy') notes([60,64,67,72,76],0.07,'triangle',0.22);
+      if(kind==='tunnel') notes([72,67,64,60],0.08,'triangle',0.15);
+      if(kind==='win') notes([60,64,67,72,76,79,84],0.10,'triangle',0.19);
+      if(kind==='lose') notes([67,63,60,53],0.15,'triangle',0.19);
+    }
+
+    soundEffect=effect;
+    // Original 124 BPM four-bar house pattern: kick, hats, bass and chord stabs.
+    const chords=[[57,60,64,67],[53,57,60,64],[60,64,67,71],[55,59,62,65]];
+    const bass=[33,29,36,31];
+    const melody=[76,79,81,84,79,76,74,72];
+    function house(t,k) {
+      const pos=k%16,bar=Math.floor(k/16)%4;
+      if(pos%4===0) tone(145,44,0.22,0.52,'sine',t,music);
+      if(pos%4===2) hiss(0.10,0.24,t,music,6500);
+      if(pos%8===4) hiss(0.13,0.25,t,music,1700);
+      if(pos%4===2 || pos===15) tone(hz(bass[bar]+(pos===15?12:0)),hz(bass[bar]),0.17,0.24,'triangle',t,music);
+      if(pos===2||pos===6||pos===11||pos===14) {
+        chords[bar].forEach(n=>tone(hz(n),hz(n),0.13,0.065,'triangle',t,music));
+      }
+      if(pos===3||pos===7||pos===10||pos===15) {
+        const n=melody[(bar*2+Math.floor(pos/4))%melody.length];
+        tone(hz(n),hz(n),0.11,0.10,'sine',t,music);
+      }
+    }
+    function musicTick() {
+      if(!ac||ac.state!=='running')return;
+      const shouldPlay=enabled&&mode==='play';
+      if(shouldPlay!==playing){
+        playing=shouldPlay;
+        music.gain.setTargetAtTime(playing?0.14:0,ac.currentTime,0.04);
+        next=ac.currentTime+0.04;
+      }
+      if(!playing)return;
+      if(next<ac.currentTime-0.1)next=ac.currentTime+0.02;
+      while(next<ac.currentTime+0.12){
+        house(next,step++);
+        next+=beat/4;
+      }
+    }
+
+    // Connect the sounds to the existing game without changing its mechanics.
+    const oldMessage=message;
+    message=function(t){
+      oldMessage(t);
+      if(/church upgraded/i.test(t))heavenlyChoir();
+      else if(/purchased/i.test(t))effect('buy');
+      else if(/screen cleared/i.test(t))effect('bomb');
+      else if(/exorcism strike/i.test(t))effect('lightning');
+      else if(/armour absorbed|pass used|smash/i.test(t))effect('shield');
+      else if(/collision|whistleblower!/i.test(t))effect('hit');
+      else if(/donation/i.test(t))effect('coin');
+      else if(/secret escape tunnel/i.test(t))effect('tunnel');
+      else if(/collected|unlocked|exorcism power|bent evangelical officer/i.test(t))effect('pickup');
+    };
+    const oldFlap=flap;
+    flap=function(){
+      oldFlap();
+      if(mode==='play')effect('flap');
+    };
+    const oldShoot=shoot;
+    shoot=function(){
+      const before=shots.length;
+      oldShoot();
+      if(shots.length>before)effect('fire');
+    };
+    const oldUpdate=update;
+    update=function(dt){
+      const before=mode;
+      oldUpdate(dt);
+      if(before!==mode && mode==='won' && before!=='blessing')effect('win');
+      if(before!==mode && mode==='lost')effect('lose');
+      musicTick();
+    };
+    // --- END AUDIO PACK ---
+  })();
+
+  reset();requestAnimationFrame(frame);
+})();
 </script>
+
+</body></html>
