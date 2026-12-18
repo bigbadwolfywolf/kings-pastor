@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Flappy Vicar V39 – The Road to Salvation</title><meta name="description" content="The Road to Salvation — a cartoon arcade game."><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Flappy Vicar V40 – The Road to Salvation</title><meta name="description" content="The Road to Salvation — a cartoon arcade game."><style>
 html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%} button{touch-action:manipulation;min-height:44px} button:disabled{opacity:.5} [data-action="flap"]{background:#397a59;color:white;border:0;border-radius:8px;padding:11px 22px;font:inherit;font-weight:bold}
 @media(max-width:600px){body{padding:5px!important} #flappy-vicar-v10{margin:6px auto!important} #flappy-vicar-v10 h2{font-size:18px;margin-bottom:6px!important} #flappy-vicar-v10 canvas{border-radius:8px!important} #flappy-vicar-v10 button{padding:9px 12px!important;font-size:13px!important} #flappy-vicar-v10 p{font-size:12px!important;line-height:1.35}}
 #flappy-vicar-v10 .game-screen{position:relative;line-height:0}
@@ -78,7 +78,7 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
     <button data-action="start" type="button" style="background:#203047;color:white;border:0;border-radius:8px;padding:11px 22px;cursor:pointer;font:inherit">Start / restart level</button>
     <button data-action="pause" type="button" style="background:#e5eaf1;color:#203047;border:0;border-radius:8px;padding:11px 22px;cursor:pointer;font:inherit">Pause</button>
   </div>
-  <div class="score-strip" aria-label="Score and upgrade progress"><span>Level score <strong data-level-score>0</strong></span><span>Total points <strong data-total-score>0</strong></span><span class="vehicle-progress"><strong data-vehicle-name>On foot</strong> · <span data-next-upgrade>£15,000 to Car</span></span><span hidden data-fire-rate></span><span hidden data-baptism-count></span><span hidden data-turbo-count></span><span style="white-space:nowrap"><span style="color:#78f2ae;font-weight:900">✚</span> Power-up &nbsp; <span style="color:#ffb2a9;font-weight:900">▲</span> Obstacle</span></div>
+  <div class="score-strip" aria-label="Score and upgrade progress"><span>Level score <strong data-level-score>0</strong></span><span>Total points <strong data-total-score>0</strong></span><span class="vehicle-progress"><strong data-vehicle-name>On foot</strong> · <span data-next-upgrade>£15,000 to Car</span></span><span hidden data-fire-rate></span><span hidden data-baptism-count></span><span hidden data-turbo-count></span><span style="display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 8px"><span style="font-weight:800;color:#a9ffd0">✚ COLLECT</span><span style="font-weight:800;color:#ffd779">£ Cash</span><span style="font-weight:800;color:#a9ffd0">♥ Life</span><span style="font-weight:800;color:#9aefff">⚡ Ability</span><span style="font-weight:800;color:#ffb2a9">▲ AVOID</span></span></div>
   <div class="game-screen">
   <canvas width="900" height="510" tabindex="0" aria-label="Flappy Vicar. Space or tap to fly. Weapons fire automatically. F activates Love Bomb; M launches a guided missile or magic bolt." style="width:100%;height:auto;display:block;border-radius:14px;touch-action:none;background:#bde8ff"></canvas>
   <div class="ability-controls">
@@ -99,7 +99,7 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
   <p class="rules" style="font-size:13px;margin:4px 0">Automatic upgrades: Car £15k → Gun car £30k → Monster truck £45k → Mega tank £60k → Tandem-rotor gunship £70k → Spitfire £85k → Motorbike £100k → Hovercraft £115k → Flying Saucer £130k → Monster Motorbike £145k → Harley £160k. Earnings progress is saved; upgrades do not spend cash. Tank: twin guns and automatic Love Bomb launcher. Gunship: ten-bomb cluster. Spitfire and later: three guided missiles per level. Auto fire stays at one shot every 0.8 seconds (two per second with the temporary minigun). Cumulative earnings strengthen shots: ordinary obstacles take 2–3 hits initially, then a single hit; at £145k shots pierce multiple destructible obstacles. On entering the fantasy chapters, start on an Eagle; earn another £15k for Giant Eagle (pecks and explosive droppings), then £15k for Horse (grounded jumping and bow), followed by armoured horses, wizard chariot and later flying mounts. Modern unlocks and weapon strength are retained; each fantasy chapter has its own original orchestral soundtrack. Every other level also has its own soundtrack, with new music generated for later levels. Each vehicle unlock switches to a new original techno, heavy metal or jungle track, with a different arrangement for each level. Bikes and horses have optional stunt routes with launch ramps, raised decks and linked jumps. The Harley has heavy metal music and green turbo canisters for three obstacle smashes; normal auto-fire pauses during turbo ramming so the rider can smash into hazards. Red triangles are hazards; green plus signs are power-ups. Bike routes include fire jumps with landing ramps. Manual Love Bomb recharges in 12 seconds. Beware the shielded Genuine Safeguarder and Independent Reviewer: all weapons are blocked; dodge their compassion and evidence waves.</p>
   <p class="desktop-instructions" style="font-size:14px;margin:12px 0 6px">SPACE / tap to flap • Auto weapons • F: Love Bomb • M: missile / magic bolt • P: pause</p>
   <p class="mobile-instructions" style="font-size:14px;font-weight:600;margin:8px 0">Tap the game to fly · Vehicles upgrade automatically · Tap Love Bomb or Missile when available</p>
-  <p class="rules" style="font-size:13px;margin:0">Angel Dust: +1 life • Vulnerable Adult: £4,000 +1 life • Tithings: £5,000 • Vulnerable Adult with Kids: £10,000 +1 life • Vulnerable Boy: £10,000 • Baptism Bath: £10,000 and an instant Love Bomb that clears the next six non-immune obstacles • Holy Water Bucket: automatically clears the next obstacle • Evangelical Mini Gun: 5 seconds of four-barrel automatic fire • Political Influence: +1 life &amp; 15 seconds of firepower • Exorcism Power: +1 life &amp; 2 automatic lightning strikes • Bent Piggy: +1 life &amp; 1 police pass • Secret Escape Tunnel: +1 life (jump in through the first half of the floor) • Whistleblower: large, weapon-immune, −2 lives • Officers / ex members: −1 life • Maximum 5 lives • Screaming bomber: fly above the blast ring! • Head of Snake: avoid the rising head or suffer 15 seconds of shaky flight. • Accountability Tunnel: fly above the rainbow-coloured accountability checkpoint; its audit drains all cash and one life, immune to weapons. • Hell Holes: underworld portals, instant death on contact; fly over. • Safeguarding Walls: land on the top, fly along the underside or pass through the gap; only a side collision blocks progress, with two seconds to escape. • Motorbike, Monster Motorbike and Harley: ride up the stunt ramps and launch automatically off the end, or tap to jump sooner. • Gay Love rainbow gate: use its safe upper and lower platform surfaces to pass through; side collisions simply stop progress until aligned. • Retry the same level with three lives; permanent vehicle unlocks are retained • Red devils: instant death on contact; holy water, guided missiles or tank rockets can clear them. • From level 2, defeat the boss before the church grows. Fantasy chapters: Level 3 Mordor (Sauron), Level 4 The Shire (Saruman), Level 5 Rivendell (Balrog). Themed pickups keep their equivalent bonuses; lethal enemies and cash-draining gates still require caution. Holy fire is automatic during boss fights. Power-up rewards appear on their first appearance only. Score: +100 per cleared obstacle, +150 per power-up, +500 per boss and +250 per correct regular quiz answer. Every level ends with Bible, safeguarding and manipulation awareness bonus questions. From level 2, a fourth spiritual maths question follows the boss quiz. Each correct bonus answer earns £5,000, with no penalty for a wrong answer (up to £20,000 after a boss).</p>
+  <p class="rules" style="font-size:13px;margin:0">Angel Dust: +1 life • Vulnerable Adult: £4,000 +1 life • Tithings: £5,000 • Vulnerable Adult with Kids: £10,000 +1 life • Vulnerable Boy: £10,000 • Baptism Bath: £10,000 and an instant Love Bomb that clears the next six non-immune obstacles • Holy Water Bucket: automatically clears the next obstacle • Evangelical Mini Gun: 5 seconds of four-barrel automatic fire • Political Influence: +1 life &amp; 15 seconds of firepower • Exorcism Power: +1 life &amp; 2 automatic lightning strikes • Bent Piggy: +1 life &amp; 1 police pass • Secret Escape Tunnel: +1 life (jump in through the first half of the floor) • Whistleblower: large, weapon-immune, −2 lives • Officers / ex members: −1 life • Maximum 5 lives • Screaming bomber: fly above the blast ring! • Head of Snake: avoid the rising head or suffer 15 seconds of shaky flight. • Accountability Tunnel: fly above the rainbow-coloured accountability checkpoint; its audit drains all cash and one life, immune to weapons. • Hell Holes: underworld portals, instant death on contact; fly over. • Safeguarding Walls: land on the top, fly along the underside or pass through the gap; only a side collision blocks progress, with two seconds to escape. • Motorbike, Monster Motorbike and Harley: ride up the stunt ramps and launch automatically off the end, or tap to jump sooner. • Gay Love rainbow gate: use its safe upper and lower platform surfaces to pass through; side collisions simply stop progress until aligned. • Retry the same level with three lives; permanent vehicle unlocks are retained • Red devils: instant death on contact; holy water, guided missiles or tank rockets can clear them. • From level 2, defeat the boss before the church grows. Fantasy chapters: Level 3 Mordor (Sauron), Level 4 The Shire (Saruman), Level 5 Rivendell (Balrog). Themed pickups keep their equivalent bonuses; lethal enemies and cash-draining gates still require caution. Holy fire is automatic during boss fights. Power-ups glow bright green, use a white plus badge, and always show their reward: gold for cash, mint for extra lives and cyan for abilities. Red warning triangles mark obstacles. Score: +100 per cleared obstacle, +150 per power-up, +500 per boss and +250 per correct regular quiz answer. Every level ends with Bible, safeguarding and manipulation awareness bonus questions. From level 2, a fourth spiritual maths question follows the boss quiz. Each correct bonus answer earns £5,000, with no penalty for a wrong answer (up to £20,000 after a boss).</p>
   <details style="font-size:12px;margin:10px auto;max-width:720px;text-align:left;color:#364e59">
     <summary style="cursor:pointer;text-align:center">Safeguarding and awareness resources (Wales / UK)</summary>
     <p>For immediate danger in the UK, call 999. For non-emergency safeguarding concerns in Wales, contact local social services or police on 101.</p>
@@ -1890,15 +1890,33 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
     cross(0,29,24,'#d1a859');text('£10k',-33,47,15,'#30788d','center');text('♥×6',34,47,14,'#d23e69','center');
     g.restore();
   }
+  // Pickups all share the same bright green frame. Shape, plus sign, and text reinforce
+  // the colour cue; the original sprite remains recognizable inside its translucent frame.
+  function pickupBeacon(a,x,t){
+    if(!isPickup(a)||!itemAvailable(a)||a.used||a.destroyed||x+a.w<0||x>W)return;
+    const pulse=reducedMotion?0:(1+Math.sin(t/210))*.5;
+    const pad=7,xx=x-pad,yy=a.y-pad,ww=a.w+2*pad,hh=a.h+2*pad;
+    g.save();
+    g.fillStyle='rgba(91,255,161,.18)';g.beginPath();g.roundRect(xx-5-pulse*2,yy-5-pulse*2,ww+10+pulse*4,hh+10+pulse*4,18);g.fill();
+    g.fillStyle='rgba(214,255,224,.77)';g.strokeStyle='#123e28';g.lineWidth=6;g.beginPath();g.roundRect(xx,yy,ww,hh,12);g.fill();g.stroke();
+    g.strokeStyle='#65ff9c';g.lineWidth=3.5;g.stroke();
+    // Four corner marks look like a collectable target rather than a solid obstruction.
+    g.strokeStyle='#effff2';g.lineWidth=2;g.beginPath();
+    for(const [cx,cy,sx,sy] of [[xx+4,yy+4,1,1],[xx+ww-4,yy+4,-1,1],[xx+4,yy+hh-4,1,-1],[xx+ww-4,yy+hh-4,-1,-1]]){
+      g.moveTo(cx+sx*12,cy);g.lineTo(cx,cy);g.lineTo(cx,cy+sy*12);
+    }
+    g.stroke();g.restore();
+  }
   function itemMarker(a,x){
     if(!itemAvailable(a)||a.used||a.destroyed||x+a.w<0||x>W)return;
-    const pickupType=isPickup(a),xx=clamp(x+Math.min(17,a.w*.25),19,W-19);
-    const yy=clamp(a.y+Math.min(18,Math.max(0,a.h*.23)),TOP+18,FLOOR-17);
-    const r=16;
+    const pickupType=isPickup(a),r=pickupType?clamp(10.5*W/(c.clientWidth||W),18,25):16;
+    const xx=clamp(pickupType?x+3:x+Math.min(17,a.w*.25),r+3,W-r-3);
+    const yy=clamp(pickupType?a.y+4:a.y+Math.min(18,Math.max(0,a.h*.23)),TOP+r+3,FLOOR-r-3);
     g.save();
     if(pickupType){
-      ellipse(xx,yy,r+2,r+2,'#f4fff5');ellipse(xx,yy,r,r,'#18834c');
-      rect(xx-2.8,yy-10,5.6,20,'#fff');rect(xx-10,yy-2.8,20,5.6,'#fff');
+      ellipse(xx,yy,r+3,r+3,'#124b2d');ellipse(xx,yy,r+1,r+1,'#effff1');ellipse(xx,yy,r-2,r-2,'#108744');
+      const arm=r*.55,thick=r*.33;
+      rect(xx-thick/2,yy-arm,thick,arm*2,'#fff');rect(xx-arm,yy-thick/2,arm*2,thick,'#fff');
     }else{
       poly([[xx,yy-r-4],[xx-r-3,yy+r],[xx+r+3,yy+r]],'#fff0e5');
       poly([[xx,yy-r],[xx-r,yy+r-3],[xx+r,yy+r-3]],'#b62232');
@@ -1973,64 +1991,123 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
     }
   }
   const pickupLabels={
-    turbo:{title:['HARLEY TURBO'],reward:'3 obstacle smashes',power:true},
-    baptism:{title:['Baptism Bath'],reward:'+£10,000 · 6 clears',power:true},
-    dust:{title:['Angel Dust'],reward:'+1 life'},
-    adults:{title:['Vulnerable','Adult'],reward:'+£4,000 · +1 life'},
-    family:{title:['Vulnerable Adult','with Kids'],reward:'+£10,000 · +1 life'},
-    boy:{title:['Vulnerable Boy'],reward:'+£10,000'},
-    tithings:{title:['Tithings'],reward:'+£5,000'},
-    political:{title:['Political','Influence'],reward:'+1 life · firepower',power:true},
-    exorcism:{title:['Exorcism Power'],reward:'+1 life · 2 bolts',power:true},
-    bentOfficer:{title:['Bent Piggy'],reward:'+1 life · police pass',power:true},
-    holyWater:{title:['Holy Water','Bucket'],reward:'Clears 1 obstacle',power:true},
-    minigun:{title:['Evangelical','Mini Gun'],reward:'5s auto fire',power:true}
+    turbo:{title:['Harley Turbo'],reward:'3 smashes',kind:'ability',power:true},
+    baptism:{title:['Baptism Bath'],reward:'+£10k · 6 clears',kind:'cash',power:true},
+    dust:{title:['Angel Dust'],reward:'+1 life',kind:'life'},
+    adults:{title:['Vulnerable Adult'],reward:'+£4k · +1 life',kind:'cash'},
+    family:{title:['Vulnerable Adult','with Kids'],reward:'+£10k · +1 life',kind:'cash'},
+    boy:{title:['Vulnerable Boy'],reward:'+£10k',kind:'cash'},
+    tithings:{title:['Tithings'],reward:'+£5k',kind:'cash'},
+    political:{title:['Political Influence'],reward:'+1 life · 15s fire',kind:'ability',power:true},
+    exorcism:{title:['Exorcism Power'],reward:'+1 life · 2 bolts',kind:'ability',power:true},
+    bentOfficer:{title:['Bent Piggy'],reward:'+1 life · 1 pass',kind:'ability',power:true},
+    holyWater:{title:['Holy Water Bucket'],reward:'Clear 1 hazard',kind:'ability',power:true},
+    minigun:{title:['Evangelical Mini Gun'],reward:'5s auto fire',kind:'ability',power:true}
   };
+  const pickupStyles={
+    cash:{fill:'#ffdf76',ink:'#503809',symbol:'£'},
+    life:{fill:'#afffca',ink:'#143e28',symbol:'♥'},
+    ability:{fill:'#a6f0ff',ink:'#0d414e',symbol:'⚡'}
+  };
+  function pickupLabelInfo(a){
+    const info=pickupLabels[a.type];if(!info)return null;
+    const themed=themedPickupName(a.type);
+    return {...info,title:themed||info.title.join(' ')};
+  }
   function drawPickupLabels(group=items,offset=d){
-    // Show a reward only on the first actually visible instance of each power-up type.
-    // Keep that instance's reward visible until it passes; all other instances are names only.
-    const displayWidth=c.clientWidth||W,ratio=displayWidth/W;
-    const main=clamp(13.5/ratio,20,34),small=clamp(12/ratio,17,29);
-    const placed=[];
-    const visible=group.filter(a=>isPickup(a)&&itemAvailable(a)&&!a.used&&!a.destroyed&&a.x-offset+a.w>=PX-80&&a.x-offset<W).sort((a,b)=>a.x-b.x);
+    // Every visible instance gets its name AND benefit, including repeated pickups.
+    // Prefer compact horizontal cards; tightly placed items use multiple staggered rows.
+    const ratio=(c.clientWidth||W)/W,nameSize=clamp(11.5/ratio,18,28),rewardSize=clamp(12.5/ratio,20,31);
+    const placed=[],cards=[],visible=group.filter(a=>isPickup(a)&&itemAvailable(a)&&!a.used&&!a.destroyed&&a.x-offset+a.w>=PX-80&&a.x-offset<W).sort((a,b)=>a.x-b.x);
+    const avoid=group.filter(a=>itemAvailable(a)&&!a.used&&!a.destroyed&&a.x-offset+a.w>0&&a.x-offset<W).map(a=>({
+      x:a.x-offset-8,y:a.y-(isPickup(a)?8:21),w:a.w+16,h:a.h+(isPickup(a)?16:29)
+    }));
+    avoid.push({x:PX-halfWidth(),y:y-topExtent(),w:halfWidth()*2,h:topExtent()+bottomExtent()});
     function width(str,size){g.font='bold '+size+'px system-ui,sans-serif';return g.measureText(str).width;}
-    for(const a of visible){
-      const original=pickupLabels[a.type], themed=themedPickupName(a.type),cx=a.x-offset+a.w/2;
-      const info=themed?{...original,title:themed.length>20&&themed.includes(' ')?[themed.slice(0,themed.lastIndexOf(' ')),themed.slice(themed.lastIndexOf(' ')+1)]:[themed],reward:pickupRewardText[a.type]}:original;
-      if(!info)continue;
-      const appearanceKey=chapter()?level+':'+a.type:a.type;
-      const first=firstPickupAppearance.get(appearanceKey);
-      const detailed=!first||first===a;
-      const title=info.title.map((line,i)=>i===0?'✚ '+line:line),maxW=300;
-      const fs=Math.min(main,(maxW-20)/Math.max(1,...title.map(line=>width(line,main)/main)));
-      const rs=detailed?Math.min(small,(maxW-20)/Math.max(1,width(info.reward,small)/small)):0;
-      const w=Math.max(104,...title.map(line=>width(line,fs)+20),detailed?width(info.reward,rs)+20:0);
-      const h=title.length*(fs+2)+(detailed?rs+19:12);
-      const left=clamp(cx-w/2,6,W-w-6);
-      function collides(top){return placed.filter(p=>left<p.x+p.w+6&&left+w+6>p.x&&top<p.y+p.h+6&&top+h+6>p.y);}
-      let top=a.y-h-10,below=false;
-      for(;;){
-        const clashes=collides(top);if(!clashes.length)break;
-        top=Math.min(...clashes.map(p=>p.y-h-7));
-      }
-      if(top<TOP+5){
-        below=true;top=a.y+a.h+10;
-        for(;;){
-          const clashes=collides(top);if(!clashes.length)break;
-          top=Math.max(...clashes.map(p=>p.y+p.h+7));
-        }
-        if(top+h>FLOOR-4)continue;
-      }
-      placed.push({x:left,y:top,w,h});
-      g.strokeStyle='#81f5af';g.lineWidth=2.5;
-      g.beginPath();g.moveTo(clamp(cx,left+10,left+w-10),below?top:top+h);g.lineTo(cx,below?a.y+a.h+3:a.y-3);g.stroke();
-      g.fillStyle='#103d2c';
-      g.beginPath();g.roundRect(left,top,w,h,8);g.fill();g.stroke();
-      title.forEach((line,i)=>text(line,left+w/2,top+fs+5+i*(fs+2),fs,'#ffffff','center'));
-      if(detailed)text(info.reward,left+w/2,top+h-7,rs,'#bdfad1','center');
-      // Do not consume the first label while it is hidden behind the ready/pause overlay.
-      if(!first&&mode==='play')firstPickupAppearance.set(appearanceKey,a);
+    function overlapCost(box){
+      let overlap=0;for(const a of avoid){overlap+=Math.max(0,Math.min(a.x+a.w,box.x+box.w)-Math.max(a.x,box.x))*Math.max(0,Math.min(a.y+a.h,box.y+box.h)-Math.max(a.y,box.y));}
+      return 1200*overlap/(box.w*box.h);
     }
+    function overlaps(a,b){return a.x<b.x+b.w+5&&a.x+a.w+5>b.x&&a.y<b.y+b.h+5&&a.y+a.h+5>b.y;}
+    for(const a of visible){
+      const info=pickupLabelInfo(a);if(!info)continue;
+      const style=pickupStyles[info.kind],cx=a.x-offset+a.w/2,maxW=255;
+      // Split long names on a word boundary if needed, without shrinking reward below readable size.
+      let lines=[info.title],fs=nameSize;
+      if(width(info.title,fs)>maxW-24&&info.title.includes(' ')){
+        const words=info.title.split(' ');let best=null;
+        for(let i=1;i<words.length;i++){
+          const pair=[words.slice(0,i).join(' '),words.slice(i).join(' ')],wide=Math.max(...pair.map(v=>width(v,fs)));
+          if(!best||wide<best.wide)best={pair,wide};
+        }
+        if(best&&best.wide<width(info.title,fs))lines=best.pair;
+      }
+      fs=Math.min(fs,(maxW-24)/Math.max(1,...lines.map(v=>width(v,fs)/fs)));
+      const rs=Math.min(rewardSize,(maxW-48)/Math.max(1,width(info.reward,rewardSize)/rewardSize));
+      const rewardH=rs+9,titleH=lines.length*(fs+2)+7;
+      let w=Math.min(maxW,Math.max(118,...lines.map(v=>width(v,fs)+20),width(info.reward,rs)+48)),h=titleH+rewardH+6;
+      let best=null;
+      // Search nearby vertical rows before moving a card horizontally. This avoids labels
+      // obscuring one another on small screens, and no pickup is silently omitted.
+      const y0=a.y-h-14,y1=a.y+a.h+14;
+      const candidates=[];
+      for(let row=0;row<5;row++){
+        for(const shift of [0,-.42,.42,-.82,.82]){
+          const left=clamp(cx-w/2+w*shift,6,W-w-6);
+          for(const top of [y0-row*(h*.65+6),y1+row*(h*.65+6)]){
+            if(top>=a.y&&top+h>FLOOR-4)continue;
+            const box={x:left,y:clamp(top,TOP+5,FLOOR-h-4),w,h};
+            const cost=row*(h+6)+Math.abs(shift)*w*.75+Math.abs(box.y-top)*1.5+(top>=a.y?25:0)+overlapCost(box);
+            candidates.push({box,cost});
+          }
+        }
+      }
+      candidates.sort((a,b)=>a.cost-b.cost);
+      for(const candidate of candidates){if(!placed.some(b=>overlaps(candidate.box,b))){best=candidate.box;break;}}
+      // Extreme crowding: prioritize the complete reward, and keep name present in a more compact card.
+      if(!best){
+        const compactName=Math.min(18,fs),compactReward=Math.min(21,rs),shortH=compactName+compactReward+22;
+        let shortW=Math.min(maxW,Math.max(width(info.title,compactName)+15,width(info.reward,compactReward)+40,110));
+        const compact=[];
+        for(let row=0;row<9;row++)for(const shift of [0,-.45,.45,-.9,.9,-1.35,1.35]){
+          const box={x:clamp(cx-shortW/2+shortW*shift,6,W-shortW-6),y:clamp(a.y-shortH-14-row*(shortH+5),TOP+5,FLOOR-shortH-4),w:shortW,h:shortH};
+          compact.push(box);
+        }
+        compact.sort((a,b)=>overlapCost(a)-overlapCost(b)+.15*(Math.abs(a.x+w/2-cx)-Math.abs(b.x+w/2-cx)));best=compact.find(b=>!placed.some(p=>overlaps(b,p)))||compact[0];
+        w=best.w;h=best.h;
+        cards.push({box:best,lines:[info.title],fs:compactName,rs:compactReward,reward:info.reward,style,cx,a});
+      }else cards.push({box:best,lines,fs,rs,reward:info.reward,style,cx,a});
+      placed.push(best);
+    }
+    // Connector lines are always painted behind every label, never on another card's text.
+    for(const card of cards)drawPickupConnector(card.box,card.cx,card.a);
+    for(const card of cards)paintPickupCard(card.box,card.lines,card.fs,card.rs,card.reward,card.style);
+  }
+  function drawPickupConnector(box,cx,a){
+    const {x,y:top,w,h}=box;
+    const above=top+h<a.y+2,connectorY=above?top+h:top,objectY=above?a.y-7:a.y+a.h+7;
+    g.save();
+    g.strokeStyle='#153e29';g.lineWidth=5;g.beginPath();g.moveTo(clamp(cx,x+12,x+w-12),connectorY);g.lineTo(clamp(cx,4,W-4),objectY);g.stroke();
+    g.strokeStyle='#84ffae';g.lineWidth=2;g.stroke();g.restore();
+  }
+  function paintPickupCard(box,lines,fs,rs,reward,style){
+    const {x,y:top,w,h}=box,stripH=rs+8,stripY=top+h-stripH-3;
+    g.save();
+    // Strong green-bordered label and high-contrast reward strip.
+    g.fillStyle='#0b3826';g.strokeStyle='#103425';g.lineWidth=6;g.beginPath();g.roundRect(x,top,w,h,9);g.fill();g.stroke();
+    g.strokeStyle='#7dffad';g.lineWidth=3;g.stroke();
+    for(let i=0;i<lines.length;i++)text(lines[i],x+w/2,top+fs+4+i*(fs+2),fs,'#fff','center');
+    g.fillStyle=style.fill;g.beginPath();g.roundRect(x+4,stripY,w-8,stripH,6);g.fill();
+    // The cash, heart, or lightning icon is also rendered as a word-independent visual cue.
+    const rr=Math.min(12,rs*.52),ix=x+4+rr+4,iy=stripY+stripH/2;
+    ellipse(ix,iy,rr,rr,style.ink);
+    if(style.symbol==='⚡'){
+      poly([[ix+rr*.17,iy-rr*.80],[ix-rr*.65,iy+rr*.04],[ix-rr*.05,iy+rr*.04],[ix-rr*.28,iy+rr*.80],[ix+rr*.68,iy-rr*.16],[ix+rr*.11,iy-rr*.16]],style.fill);
+    }else if(style.symbol==='♥'){
+      g.fillStyle=style.fill;g.beginPath();g.moveTo(ix,iy+rr*.64);g.bezierCurveTo(ix-rr*1.3,iy-rr*.05,ix-rr*.64,iy-rr*.97,ix,iy-rr*.31);g.bezierCurveTo(ix+rr*.64,iy-rr*.97,ix+rr*1.3,iy-rr*.05,ix,iy+rr*.64);g.fill();
+    }else text(style.symbol,ix,iy+rr*.45,rr*1.55,style.fill,'center');
+    text(reward,x+(w+rr*2+8)/2,stripY+rs+2,rs,style.ink,'center');
+    g.restore();
   }
   function jetArt(t){
     // Original cartoon private jet, with the vicar visible above its cabin.
@@ -2671,7 +2748,7 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
     for(const p of shots)drawShot(p);
     for(const p of effects){g.globalAlpha=Math.min(1,p.life*3);ellipse(p.x,p.y,3,3,p.color);}g.globalAlpha=1;
     if(horseActive()){rect(bossHorseLedge.x,bossHorseLedge.y,bossHorseLedge.w,14,'#81684e');rect(bossHorseLedge.x,bossHorseLedge.y,bossHorseLedge.w,5,'#edd6a1');text('JUMP PLATFORM',bossHorseLedge.x+bossHorseLedge.w/2,bossHorseLedge.y+29,12,'#f4d7b2','center');}
-    vicar(t);drawWaterFlights();for(const a of bossPickups){pickup(a,a.x,t);itemMarker(a,a.x);}drawPickupLabels(bossPickups,0);drawLove();drawUpgradeNotice();
+    vicar(t);drawWaterFlights();for(const a of bossPickups){pickupBeacon(a,a.x,t);pickup(a,a.x,t);itemMarker(a,a.x);}drawPickupLabels(bossPickups,0);drawLove();drawUpgradeNotice();
     
     rect(0,0,W,TOP,'#272438');text('LEVEL '+level+' · BOSS',16,24,15,'#fff1cc');text('♥ '+lives+'/5',16,49,20,'#ffb4aa');text(money(cash),112,49,18,'#d3e9ab');
     text(bossName().toUpperCase(),480,19,16,'#ffddb0','center');
@@ -2721,6 +2798,7 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
       const x=a.x-d;
       if(!itemAvailable(a)||x+a.w<-100||x>W+100||a.destroyed||(a.used&&isPickup(a)))continue;
       g.globalAlpha=a.used&&a.type!=='snake'&&a.type!=='rightsTunnel'?.35:1;
+      if(isPickup(a))pickupBeacon(a,x,t);
       if(a.type==='stuntFire')drawStuntFire(a,x,t);else if(a.type==='turbo')pickup(a,x,t);else if(a.type==='baptism')drawBaptismBath(a,x,t);else if(a.type==='whistle')whistle(a,x);else if(a.type==='hellHole')drawHellHole(a,x,t);else if(a.type==='safeguardWall')drawSafeguardingWall(a,x,t);else if(a.type==='rainbowGate')drawRainbowGate(a,x,t);else if(a.type==='rightsTunnel')drawRightsTunnel(a,x,t);else if(isGuardian(a))drawGuardian(a,x,t);else if(chapter())fantasyItem(a,x,t);else if(a.type==='station')station(a,x);else if(a.type==='car')car(a,x,t);else if(a.type==='whistle')whistle(a,x);else if(isPerson(a))person(a,x);else if(a.type==='bomber')runner(a,x,t);else if(a.type==='snake')drawSnake(a,x,t);else if(a.type==='devil')drawDevil(a,x,t);else if(a.type==='rightsTunnel')drawRightsTunnel(a,x,t);else pickup(a,x,t);
       if(horseActive()&&['station','rightsTunnel'].includes(a.type)&&!a.used&&a.y>TOP+110){rect(x,a.y,a.w,6,'#dfc795');rect(x,a.y+6,a.w,3,'#816957');}
       if(a.hp!=null&&!a.used&&a.hp>0&&a.hp<obstacleMaxHp(a)){const bw=Math.min(56,a.w),bx=x+(a.w-bw)/2,by=Math.max(TOP+3,a.y-9);rect(bx,by,bw,5,'#293b41');rect(bx,by,bw*a.hp/obstacleMaxHp(a),5,'#f6d26e');}
