@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Flappy Vicar V48 – The Road to Salvation</title><meta name="description" content="The Road to Salvation — a cartoon arcade game."><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Flappy Vicar V49 – The Road to Salvation</title><meta name="description" content="The Road to Salvation — a cartoon arcade game."><style>
 html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%} button{touch-action:manipulation;min-height:44px} button:disabled{opacity:.5} [data-action="flap"]{background:#397a59;color:white;border:0;border-radius:8px;padding:11px 22px;font:inherit;font-weight:bold}
 @media(max-width:600px){body{padding:5px!important} #flappy-vicar-v10{margin:6px auto!important} #flappy-vicar-v10 h2{font-size:18px;margin-bottom:6px!important} #flappy-vicar-v10 canvas{border-radius:8px!important} #flappy-vicar-v10 button{padding:9px 12px!important;font-size:13px!important} #flappy-vicar-v10 p{font-size:12px!important;line-height:1.35}}
 #flappy-vicar-v10 .game-screen{position:relative;line-height:0}
@@ -80,6 +80,17 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
 #flappy-vicar-v10 .arena-help{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 12px;background:#203047;color:#fff;border-radius:8px;padding:8px;margin:5px auto;max-width:1000px;font-size:clamp(12px,1.4vw,15px);line-height:1.3}
 #flappy-vicar-v10 .arena-help[hidden]{display:none!important}
 #flappy-vicar-v10 .arena-help strong{color:#ffe39a}
+#flappy-vicar-v10 .test-panel{width:min(100%,720px);margin:8px auto;border:1px solid #b8ccd8;border-radius:9px;background:#f8fbfc;text-align:left;color:#203047}
+#flappy-vicar-v10 .test-panel summary{cursor:pointer;padding:11px 14px;font-weight:800;text-align:center}
+#flappy-vicar-v10 .test-fields{display:flex;flex-wrap:wrap;gap:9px;padding:0 12px 9px}
+#flappy-vicar-v10 .test-fields label{flex:1 1 170px;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700}
+#flappy-vicar-v10 .test-fields select{width:100%;min-width:0;min-height:44px;border:1px solid #9db2bf;border-radius:7px;padding:6px;background:white;color:#203047;font:inherit;font-size:14px}
+#flappy-vicar-v10 .test-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 12px 12px}
+#flappy-vicar-v10 .test-actions button{flex:1 1 120px;border:0;border-radius:7px;background:#286b61;color:white;font-weight:800;padding:10px 9px;min-height:44px;cursor:pointer}
+#flappy-vicar-v10 .test-actions [data-action="exit-test"]{background:#44576b}
+#flappy-vicar-v10 .test-actions button[hidden],#flappy-vicar-v10 .test-panel label[hidden],#flappy-vicar-v10 [data-test-mode][hidden]{display:none!important}
+#flappy-vicar-v10 .test-panel p{font-size:12px;margin:0 12px 10px;line-height:1.4}
+#flappy-vicar-v10 [data-test-mode]{color:#ffe4a3;font-weight:900}
 </style></head><body style="margin:0;padding:6px;padding:6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));background:#f0f4f8">
 <div id="flappy-vicar-v10" style="font-family:system-ui,sans-serif;text-align:center;color:#203047">
   <div class="play-frame">
@@ -89,7 +100,7 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
     <button data-action="start" type="button" style="background:#203047;color:white;border:0;border-radius:8px;padding:11px 22px;cursor:pointer;font:inherit">Start / restart level</button>
     <button data-action="pause" type="button" style="background:#e5eaf1;color:#203047;border:0;border-radius:8px;padding:11px 22px;cursor:pointer;font:inherit">Pause</button>
   </div>
-  <div class="score-strip" aria-label="Score and upgrade progress"><span>Level score <strong data-level-score>0</strong></span><span>Total points <strong data-total-score>0</strong></span><span class="vehicle-progress"><strong data-vehicle-name>On foot</strong> · <span data-next-upgrade>£25,000 to Car</span></span><span data-fire-rate></span><span hidden data-baptism-count></span><span hidden data-turbo-count></span><span style="display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap"><span style="font-weight:800;color:#a9ffd0">✚ COLLECT</span><span style="font-weight:800;color:#ffc3e0">♥ LIFE</span><span style="font-weight:800;color:#ffb2a9">▲ AVOID</span></span></div>
+  <div class="score-strip" aria-label="Score and upgrade progress"><span data-test-mode hidden>TEST MODE · Not saved</span><span>Level score <strong data-level-score>0</strong></span><span>Total points <strong data-total-score>0</strong></span><span class="vehicle-progress"><strong data-vehicle-name>On foot</strong> · <span data-next-upgrade>£25,000 to Car</span></span><span data-fire-rate></span><span hidden data-baptism-count></span><span hidden data-turbo-count></span><span style="display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap"><span style="font-weight:800;color:#a9ffd0">✚ COLLECT</span><span style="font-weight:800;color:#ffc3e0">♥ LIFE</span><span style="font-weight:800;color:#ffb2a9">▲ AVOID</span></span></div>
   <div class="game-screen">
   <canvas width="900" height="510" tabindex="0" aria-label="Flappy Vicar. Space or tap to fly or fight. Missiles and magic bolts fire automatically." style="width:100%;height:auto;display:block;border-radius:14px;touch-action:none;background:#bde8ff"></canvas>
   <div class="ability-controls">
@@ -107,6 +118,16 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
   </div>
   </div>
   <div class="arena-help" hidden aria-label="Arena tap combo guide"><strong>Quick taps or Space:</strong><span>1 Punch</span><span>2 Power punch</span><span>3 Flying kick</span><span>4 Power slam + elbow drop</span></div>
+  <details class="test-panel">
+    <summary>Testing tools · Skip levels &amp; vehicles</summary>
+    <div class="test-fields">
+      <label>Jump to level<select data-test-level aria-label="Test level"></select></label>
+      <label>Vehicle / mount<select data-test-vehicle aria-label="Test vehicle"></select></label>
+      <label data-test-stage-label hidden>Fighting level mode<select data-test-stage aria-label="Fighting level mode"><option value="normal">Normal fighting arena</option><option value="course">Scrolling vehicle course</option></select></label>
+    </div>
+    <p data-test-hint>Starts a separate test run with the chosen vehicle. Normal vehicle unlocks and high scores are not changed. Exiting testing restarts the normal game at level 1.</p>
+    <div class="test-actions"><button type="button" data-action="start-test">Load test level</button><button type="button" data-action="exit-test" hidden>Exit test mode</button></div>
+  </details>
   <details class="leaderboard">
     <summary>High scores · Personal best <span data-personal-best>0</span></summary>
     <table aria-label="Top ten local game scores"><thead><tr><th>Rank</th><th>Points</th><th>Level</th><th>Result</th></tr></thead><tbody data-score-rows></tbody></table>
@@ -211,9 +232,10 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
     return {name,kind,barrels,color,tier,damage,bossDamage:Math.max(1,Math.round(damage*.85)),pierce:tier>=12,penetration:tier>=24?3:tier>=12?2:1};
   }
   const arkActive=()=>vehicle===14;
-  const vehicleName=(id=vehicle)=>id===14?'Noah’s Ark':moonActive()?'Moon Rocket Bike':chapter()?fantasyVehicles[Math.min(11,id)]:vehicleNames[id];
+  const vehicleName=(id=vehicle)=>id===14?'Noah’s Ark':moonActive()&&id===13?'Moon Rocket Bike':chapter()?fantasyVehicles[Math.min(11,id)]:vehicleNames[id];
   function advanceLevel(){
     if(level===FINAL_LEVEL){showSummary();return;}
+    if(testRun){testRun.lockedVehicle=null;testRun.stage='normal';}
     const wasFantasy=!!chapter();level++;
     if(chapter()&&!wasFantasy){fantasyEarnings=25000;vehicle=1;}
     else if(!chapter()&&wasFantasy){fantasyEarnings=null;vehicle=modernTierFor(upgradeEarnings);}
@@ -234,7 +256,9 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
   let ownedModern=loadOwnedVehicle();
   const modernTierFor=n=>Math.max(ownedModern,tierFor(n));
   let cash=0,upgradeEarnings=loadProgress(),vehicle=modernTierFor(upgradeEarnings),ramStreak=0,carArmor=0,fantasyEarnings=null;
+  let testRun=null;
   function saveProgress(){
+    if(testRun)return;
     try{window.localStorage.setItem(progressSaveKey,String(upgradeEarnings));window.localStorage.setItem(vehicleSaveKey,String(ownedModern));}catch(e){}
   }
   const firstPickupAppearance=new Map();
@@ -249,7 +273,7 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
     ownedModern=modernTierFor(upgradeEarnings);
     const next=ownedModern===14?14:moonActive()?13:fantasyEarnings!==null?tierFor(fantasyEarnings):ownedModern;
     if(weaponTier()>oldWeapon){weaponNoticeTime=3.2;soundEffect('buy');}
-    if(next>vehicle){
+    if(next>vehicle&&testRun?.lockedVehicle==null){
       vehicle=next;ramStreak=0;carArmor=vehicle===1||vehicle===2?2:0;
       missiles=vehicle>=7&&!arkActive()?3:0;autoMissileCooldown=0;horseRoofSupport=null;activeRamp=null;
       shield=Math.max(shield,.85);
@@ -280,7 +304,7 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
       for(const value of [i+1,points(a.points),a.level===FINAL_LEVEL?'11 · Moon':a.level,a.finished?'Completed':a.id===runId?'Current run':'Best attempt']){const td=document.createElement('td');td.textContent=String(value);tr.append(td);}scoreRows.append(tr);});
   }
   function recordHighScore(finished=false){
-    if(!runId)return;
+    if(testRun||!runId)return;
     const old=highScores.find(a=>a.id===runId);
     if(!old&&score<=0&&!finished)return;
     const entry={id:runId,points:Math.max(score,old?.points||0),level:Math.max(Math.min(FINAL_LEVEL,level),old?.level||1),finished:!!(finished||old?.finished)};
@@ -294,7 +318,7 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
     if(mode!=='ready'&&mode!=='finished'&&typeof window.confirm==='function'&&!window.confirm('Start a new run from level 1? Your best score and vehicle unlocks will be kept.'))return;
     newCampaign();root.querySelector('.leaderboard').open=false;c.focus({preventScroll:true});flap();
   });
-  function newCampaign(){recordHighScore(mode==='finished');level=1;fantasyEarnings=null;vehicle=modernTierFor(upgradeEarnings);reset(false);}
+  function newCampaign(){recordHighScore(mode==='finished');if(testRun){upgradeEarnings=testRun.normalEarnings;ownedModern=testRun.normalOwned;testRun=null;}level=1;fantasyEarnings=null;vehicle=modernTierFor(upgradeEarnings);reset(false);}
   function addPoints(n){if(n>0)scoreDirty=true;score+=n;levelScore+=n;levelScoreEl.textContent=points(levelScore);totalScoreEl.textContent=points(score);}
   function obstaclePoints(){obstaclesShot++;addPoints(100);}
   function pickupPoints(){pickupsCollected++;addPoints(150);}
@@ -788,6 +812,7 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
     syncButtons();
   }
   function syncButtons(){
+    root.querySelector('[data-test-mode]').hidden=!testRun;root.querySelector('[data-action="exit-test"]').hidden=!testRun;
     root.querySelector('[data-action="flap"]').textContent=fight?'ATTACK':arkActive()?'WAVE JUMP ↑':'FLAP ↑';root.querySelector('.arena-help').hidden=!fight;
     fireBtn.hidden=vehicle<5||!!fight||arkActive();fireBtn.disabled=mode!=='play'||vehicle<5||loveCooldown>0||!!fight||arkActive();
     const label='Love Bomb';
@@ -798,7 +823,7 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
     fireBtn.setAttribute('aria-label','Love Bomb'+(vehicle===6?', ten bomb cluster':''));
     const name=vehicleName(),mountEarnings=fantasyEarnings??upgradeEarnings,nextTier=upgradeLadder.find(([id,min])=>id>vehicle&&min>mountEarnings&&(!chapter()||id<=11)),next=arkActive()?'FINAL VEHICLE':moonActive()?money(Math.max(0,325000-upgradeEarnings))+' to Noah’s Ark':nextTier?money(nextTier[1]-mountEarnings)+' to '+vehicleName(nextTier[0]):'MAX UPGRADE';
     if(vehicleNameEl.textContent!==(fight?arenaNames[level]:name))vehicleNameEl.textContent=fight?arenaNames[level]:name;
-    if(nextUpgradeEl.textContent!==(fight?'TAP COMBOS':next))nextUpgradeEl.textContent=fight?'TAP COMBOS':next;
+    if(nextUpgradeEl.textContent!==(fight?'TAP COMBOS':testRun?.lockedVehicle!=null?'TEST VEHICLE LOCKED':next))nextUpgradeEl.textContent=fight?'TAP COMBOS':testRun?.lockedVehicle!=null?'TEST VEHICLE LOCKED':next;
     const rateEl=root.querySelector('[data-fire-rate]'),bathEl=root.querySelector('[data-baptism-count]');
     const power=weaponPower();rateEl.hidden=!!fight;const nextWeapon=power.tier<weaponTiers.length-1?' · '+money((power.tier+1)*10000-upgradeEarnings)+' to next weapon':' · MAX';
     rateEl.textContent=arkActive()?'ANIMAL STAMPEDE · 5 animals / '+fireInterval().toFixed(1)+'s'+(miniTime>0?' · FAST HERD':''):(miniTime>0?'MINIGUN':power.name)+(canFire()||miniTime>0?' · '+(miniTime>0?1:power.barrels)+' shot'+(miniTime>0||power.barrels===1?'':'s')+'/'+fireInterval().toFixed(1)+'s':' · unlock at £10k')+(harleyActive()&&turboCharges>0?' · RAM MODE':'')+nextWeapon;
@@ -1509,7 +1534,7 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
   const arenaWeapons=[{name:'Training Staff',color:'#bff4b5',bonus:8},{name:'Padded Mallet',color:'#ffdc84',bonus:11},{name:'Power Gauntlet',color:'#a5ddff',bonus:13}];
   let fight=null;
   function prepareArena(){
-    fight=null;if(!arenaLevel())return;
+    fight=null;if(!arenaLevel()||testRun?.stage==='course')return;
     fight={round:1,hp:lives*20,px:250,ex:680,taps:0,tapWait:0,queued:0,action:null,
       drop:null,weapon:null,weaponHits:0,dropClock:4.5,age:0,notice:'READY?',noticeTime:1.5,sparks:[]};
     setupArenaRound(1);
@@ -2807,7 +2832,7 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
     gallopingHorseArt(t,coat,trim);
   }
   function vehicleArt(t){
-    if(moonActive()){
+    if(moonActive()&&vehicle===13){
       monsterHarleyArt(t);
       poly([[-85,14],[-57,8],[-51,25],[-83,29]],'#b0cbdc');ellipse(-84,21,7,9,'#c2e8fb');
       poly([[-88,13],[-110-Math.sin(t/55)*10,20],[-88,28]],'#a4f7ff');
@@ -4251,6 +4276,46 @@ html{width:100%;height:100%}body{box-sizing:border-box;min-width:0;max-width:100
     const watcher=new ResizeObserver(queueSizeGame);
     watcher.observe(playFrame);watcher.observe(toolbar);watcher.observe(scoreStrip);
   }
+  // Test runs are deliberately isolated from persistent unlocks and leaderboard records.
+  const testPanel=root.querySelector('.test-panel'),testLevelEl=root.querySelector('[data-test-level]'),testVehicleEl=root.querySelector('[data-test-vehicle]'),testStageEl=root.querySelector('[data-test-stage]'),testStageLabel=root.querySelector('[data-test-stage-label]');
+  function testVehiclesFor(n){
+    const fleet=fantasyChapters[n]?upgradeLadder.filter(([id])=>id<=11||id===14):upgradeLadder;
+    return fleet.map(([id,threshold])=>({id,threshold,name:id===14?vehicleNames[id]:n===FINAL_LEVEL&&id===13?'Moon Rocket Bike':fantasyChapters[n]?fantasyVehicles[id]:vehicleNames[id]}));
+  }
+  function testOption(select,value,label){
+    const option=document.createElement('option');option.value=String(value);option.textContent=label;select.append(option);
+  }
+  for(let n=1;n<=FINAL_LEVEL;n++)testOption(testLevelEl,n,'Level '+n+' · '+(arenaNames[n]||fantasyChapters[n]?.name||churchName(n)));
+  function refreshTestVehicles(){
+    const n=Number(testLevelEl.value)||1,old=Number(testVehicleEl.value),fleet=testVehiclesFor(n);
+    testVehicleEl.replaceChildren();for(const item of fleet)testOption(testVehicleEl,item.id,item.name);
+    testVehicleEl.value=String(fleet.some(item=>item.id===old)?old:n===FINAL_LEVEL?13:fantasyChapters[n]?1:0);
+    testStageLabel.hidden=![3,6,9].includes(n);
+    if(testStageLabel.hidden)testStageEl.value='normal';
+  }
+  function loadTestLevel(n,id,stage='normal'){
+    const selected=testVehiclesFor(n).find(item=>item.id===id);
+    if(!Number.isInteger(n)||n<1||n>FINAL_LEVEL||!selected)return false;
+    if(!testRun){recordHighScore(mode==='finished');saveProgress();testRun={normalEarnings:upgradeEarnings,normalOwned:ownedModern,lockedVehicle:null,stage:'normal'};}
+    testRun.lockedVehicle=id;testRun.stage=[3,6,9].includes(n)&&stage==='course'?'course':'normal';
+    level=n;vehicle=id;upgradeEarnings=selected.threshold;ownedModern=id;fantasyEarnings=fantasyChapters[n]&&id!==14?selected.threshold:null;
+    reset(false);
+    message('TEST MODE · Level '+n+' · '+(fight?'Fighting arena':selected.name));syncButtons();
+    return true;
+  }
+  testLevelEl.value=String(level);refreshTestVehicles();testVehicleEl.value=String(vehicle);
+  testLevelEl.addEventListener('change',refreshTestVehicles);
+  testPanel.addEventListener('toggle',()=>{if(testPanel.open&&mode==='play')pause();});
+  root.querySelector('[data-action="start-test"]').addEventListener('click',()=>{
+    if(!testRun&&mode!=='ready'&&mode!=='finished'&&typeof window.confirm==='function'&&!window.confirm('Open a separate test run? Your normal unlocks and high scores are kept, but exiting test mode starts a new normal run.'))return;
+    if(loadTestLevel(Number(testLevelEl.value),Number(testVehicleEl.value),testStageEl.value)){
+      testPanel.open=false;c.focus({preventScroll:true});c.scrollIntoView?.({block:'nearest'});
+    }
+  });
+  root.querySelector('[data-action="exit-test"]').addEventListener('click',()=>{
+    if(!testRun)return;
+    newCampaign();testPanel.open=false;c.focus({preventScroll:true});c.scrollIntoView?.({block:'nearest'});
+  });
   reset();sizeGame();requestAnimationFrame(frame);
 })();
 </script>
